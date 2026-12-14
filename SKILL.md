@@ -1,9 +1,9 @@
 ---
-name: relayboard
-description: Manage a local Relayboard task board for a project. Use when asked to set up or open Relayboard (接力板), list decisions waiting for the user, continue a copied task handoff, or record verified progress on an existing board. Also use for 复制交接语、接手待办、查看需我参与、更新接力板. Skip unrelated coding requests.
+name: handoffdeck
+description: Manage a local HandoffDeck task board for a project. Use when asked to set up or open HandoffDeck (接力板), list decisions waiting for the user, continue a copied task handoff, or record verified progress on an existing board. Also use for 复制交接语、接手待办、查看需我参与、更新接力板. Skip unrelated coding requests.
 ---
 
-# Relayboard
+# HandoffDeck (接力板)
 
 Use the bundled Python 3.9+ CLI. Answer in the user's language. The board UI uses Simplified Chinese.
 

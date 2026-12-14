@@ -21,7 +21,7 @@ after(async () => browser?.close());
 
 async function startBoard(t, layout) {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'));
-  const location = layout === 'demo' ? root : join(root, '.agents', 'skills', 'relayboard');
+  const location = layout === 'demo' ? root : join(root, '.agents', 'skills', 'handoffdeck');
   if (layout) {
     mkdirSync(location, { recursive: true });
     copyFileSync(script, join(location, 'board.py'));
@@ -63,7 +63,7 @@ for (const layout of ['project-skill', 'demo']) {
       assert.ok(!prompt.includes(secret));
     }
     const commands = prompt.split('\n').filter(line => line.startsWith('python3 '));
-    const path = layout === 'demo' ? 'board.py --project demo' : '.agents/skills/relayboard/board.py --project .';
+    const path = layout === 'demo' ? 'board.py --project demo' : '.agents/skills/handoffdeck/board.py --project .';
     const base = 'python3 ' + path + ' --expect-instance ' + info.instance;
     assert.equal(commands[0], base + ' show ' + task.id);
     assert.ok(commands[1].startsWith(base + ' update ' + task.id + ' --version '));

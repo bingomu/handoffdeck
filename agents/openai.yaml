@@ -1,4 +1,4 @@
 interface:
-  display_name: "Relayboard"
+  display_name: "HandoffDeck（接力板）"
   short_description: "Manage local tasks and handoffs with Codex"
-  default_prompt: "Use $relayboard to show which tasks need my input in this project."
+  default_prompt: "Use $handoffdeck to show which tasks need my input in this project."

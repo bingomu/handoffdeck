@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Open or stop a project-specific Relayboard server without trusting saved PIDs."""
+"""Open or stop a project-specific HandoffDeck server without trusting saved PIDs."""
 import argparse
 import hashlib
 import http.client
@@ -79,7 +79,7 @@ def read_state(path):
         return None
     if (not isinstance(data, dict) or type(data.get("port")) is not int or not 0 < data["port"] < 65536
             or type(data.get("pid")) is not int or data["pid"] < 1 or not data.get("fingerprint")):
-        raise Problem("运行记录格式异常，请检查 .relayboard/launcher.json。")
+        raise Problem("运行记录格式异常，请检查待办库目录下的 launcher.json。")
     return data
 
 
@@ -162,7 +162,7 @@ def main():
     try:
         board, info = prepare(args.project, args.init, args.expect_instance)
     except (Problem, sqlite3.OperationalError):
-        if not args.init or not (args.project / ".relayboard").is_dir():
+        if not args.init or not Board(args.project).folder.is_dir():
             raise
         # Simultaneous first launch: allow the creator to finish its transaction.
         # Retry only the read, never the initialization.

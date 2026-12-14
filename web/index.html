@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="theme-color" content="#f8f7f3" />
-    <title>Relayboard · 本地项目工作台</title>
+    <title>HandoffDeck 接力板 · 本地项目工作台</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/board.css" />
     <link rel="stylesheet" href="/roadmap.css" />
@@ -13,7 +13,7 @@
   <body>
     <svg class="defs" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <symbol id="relay" viewBox="0 0 24 24">
+        <symbol id="handoff-mark" viewBox="0 0 24 24">
           <path d="M4 15V6a2 2 0 0 1 2-2h9m-4 4 4-4-4-3M20 9v9a2 2 0 0 1-2 2H9m4-4-4 4 4 3" />
           <circle cx="4" cy="19" r="2" />
           <circle cx="20" cy="5" r="2" />
@@ -75,11 +75,12 @@
         </symbol>
       </defs>
     </svg>
-    <header class="mast">
+    <header class="mast" id="top">
       <div class="brand">
-        <span class="brandmark"
-          ><svg><use href="#relay" /></svg></span
-        >Relayboard
+        <span class="brandmark" aria-hidden="true"
+          ><svg><use href="#handoff-mark" /></svg></span
+        >HandoffDeck
+        <span id="brandCn">接力板</span>
       </div>
       <span class="divider"></span><span class="project" id="projectName"></span
       ><span id="demoLabel" hidden>示例项目</span>
@@ -242,7 +243,7 @@
               <path
                 d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.1c-3.12.67-3.78-1.32-3.78-1.32-.51-1.3-1.24-1.64-1.24-1.64-1.01-.7.08-.68.08-.68 1.12.08 1.72 1.15 1.72 1.15.99 1.72 2.61 1.22 3.24.93.1-.73.39-1.22.71-1.5-2.5-.28-5.12-1.25-5.12-5.55 0-1.23.43-2.23 1.15-3.02-.12-.28-.49-1.43.11-2.98 0 0 .94-.3 3.08 1.15a10.6 10.6 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.6 1.55.23 2.7.11 2.98.72.79 1.15 1.79 1.15 3.02 0 4.3-2.63 5.26-5.14 5.54.4.35.76 1.04.76 2.1v3.07c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8z"
               /></svg></a
-          ><a class="return-top" href="#workspace">返回顶部 ↑</a>
+          ><a class="return-top" href="#top">返回顶部 ↑</a>
         </footer>
       </main>
     </div>

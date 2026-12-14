@@ -20,7 +20,7 @@ def install(project):
         if dest.is_symlink():
             raise ValueError(f"Refusing to install through a symlink at {dest}")
         dest.mkdir(exist_ok=True)
-    target = dest / "relayboard"
+    target = dest / "handoffdeck"
     if target.exists() or target.is_symlink():
         raise ValueError(f"Existing skill left untouched at {target}")
     files = ["LICENSE", "SKILL.md", "agents/openai.yaml", "board.py", "scripts/launch.py"]

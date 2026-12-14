@@ -55,8 +55,8 @@ class LauncherTest(unittest.TestCase):
         self.run_cli(self.b, "--expect-instance", first["instance"], "--stop", expect=1)
         self.assertEqual(self.run_cli(self.b, "--expect-instance", second["instance"]), dict(second, reused=True))
         health = self.health(first)
-        self.assertEqual((health["app"], health["instance"]), ("relayboard", first["instance"]))
-        self.assertNotIn(health["session"], (self.a / ".relayboard/launcher.json").read_text())
+        self.assertEqual((health["app"], health["instance"]), ("handoffdeck", first["instance"]))
+        self.assertNotIn(health["session"], (self.a / ".handoffdeck/launcher.json").read_text())
         self.assertTrue(self.run_cli(self.a, "--stop")["stopped"])
         self.assertFalse(self.run_cli(self.a, "--stop")["stopped"])
         with self.assertRaises(OSError):
@@ -65,7 +65,7 @@ class LauncherTest(unittest.TestCase):
         self.assertEqual(next_run["instance"], first["instance"])
         self.assertNotEqual(self.health(next_run)["session"], health["session"])
         self.assertEqual(self.run_cli(self.b), dict(second, reused=True))
-        self.assertFalse((self.cwd / ".relayboard").exists())
+        self.assertFalse((self.cwd / ".handoffdeck").exists())
 
     def test_concurrent_first_launch(self):
         self.addCleanup(self.run_cli, self.a, "--stop")
@@ -76,7 +76,7 @@ class LauncherTest(unittest.TestCase):
 
     def test_stale_port_now_belongs_to_manual_server_for_same_project(self):
         first = self.start(self.a)
-        state = self.a / ".relayboard/launcher.json"
+        state = self.a / ".handoffdeck/launcher.json"
         stale = state.read_bytes()
         self.assertTrue(self.run_cli(self.a, "--stop")["stopped"])
         port = str(urlsplit(first["url"]).port)
@@ -98,12 +98,12 @@ class LauncherTest(unittest.TestCase):
 
     def test_refuse_missing_corrupt_or_linked_store(self):
         self.run_cli("", "--init", expect=1)
-        self.assertFalse((self.cwd / ".relayboard").exists())
+        self.assertFalse((self.cwd / ".handoffdeck").exists())
         self.run_cli("missing", "--init", expect=1)
         self.assertFalse((self.cwd / "missing").exists())
         self.run_cli(self.a, expect=1)
-        self.assertFalse((self.a / ".relayboard").exists())
-        folder = self.a / ".relayboard"
+        self.assertFalse((self.a / ".handoffdeck").exists())
+        folder = self.a / ".handoffdeck"
         folder.mkdir()
         db = folder / "tasks.sqlite3"
         db.write_bytes(b"corrupt")
@@ -113,15 +113,15 @@ class LauncherTest(unittest.TestCase):
 
     def test_refuse_links_even_to_a_healthy_store(self):
         target = self.start(self.b)
-        folder = self.a / ".relayboard"
+        folder = self.a / ".handoffdeck"
         try:
-            folder.symlink_to(self.b / ".relayboard", target_is_directory=True)
+            folder.symlink_to(self.b / ".handoffdeck", target_is_directory=True)
         except OSError:
             self.skipTest("Creating symbolic links is not permitted")
         self.run_cli(self.a, "--init", expect=1)
         folder.unlink()
         folder.mkdir()
-        (folder / "tasks.sqlite3").symlink_to(self.b / ".relayboard/tasks.sqlite3")
+        (folder / "tasks.sqlite3").symlink_to(self.b / ".handoffdeck/tasks.sqlite3")
         self.run_cli(self.a, "--init", expect=1)
         self.assertEqual(self.run_cli(self.b), dict(target, reused=True))
 

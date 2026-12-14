@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 SCRIPT = str(Path(__file__).with_name("board.py").resolve())
 
 
-class RelayTest(unittest.TestCase):
+class HandoffDeckTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -46,7 +46,7 @@ class RelayTest(unittest.TestCase):
         with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=5)) as conn:
             body = None if data is None else json.dumps(data)
             if method in ("POST", "PATCH") and session is not None:
-                headers["X-Relayboard-Session"] = self.sessions[port] if session == "current" else session
+                headers["X-HandoffDeck-Session"] = self.sessions[port] if session == "current" else session
             conn.request(method, path, body, {"Content-Type": "application/json", **headers})
             response = conn.getresponse()
             content = response.read()
@@ -123,12 +123,32 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(self.api(port)["items"], [task])
             self.api(port, "POST", "/api/items", {"title": "新页面可以创建"}, 201)
 
+    def test_preview_board_reopens_in_place_without_forking_tasks(self):
+        info = self.run_cli("init")
+        task = self.run_cli("add", "接手待办", "--note", "保留我的意见")
+        current = self.a / ".handoffdeck"
+        legacy = self.a / ".relayboard"
+        current.rename(legacy)
+        self.run_cli("init", expect=1)
+        guard = ("--expect-instance", info["instance"])
+        self.assertEqual(self.run_cli(*guard, "show", task["id"]), task)
+        updated = self.run_cli(*guard, "update", task["id"], "--version", "0", "--append-note", "已核实")
+        self.assertEqual(updated["note"], "保留我的意见\n已核实")
+        self.assertFalse(current.exists())
+        self.run_cli("init", project=self.b)
+        (self.b / ".handoffdeck").rename(current)
+        conflict = self.run_cli("add", "不得写入", expect=1)
+        self.assertEqual(conflict["code"], "ambiguous_store")
+        current.rename(self.b / ".handoffdeck")
+        self.assertEqual(self.run_cli("list", project=self.b), [])
+        self.assertEqual(self.run_cli("list"), [updated])
+
     def test_replaced_project_rejects_an_open_tab(self):
         self.run_cli("init")
         self.run_cli("init", project=self.b)
         with self.server() as port:
-            (self.a / ".relayboard").rename(self.a / "backup")
-            (self.b / ".relayboard").rename(self.a / ".relayboard")
+            (self.a / ".handoffdeck").rename(self.a / "backup")
+            (self.b / ".handoffdeck").rename(self.a / ".handoffdeck")
             error = self.api(port, "POST", "/api/items", {"title": "不能写入其他库"}, 409)
             self.assertEqual(error["code"], "project_mismatch")
             self.assertEqual(self.run_cli("list"), [])
@@ -140,7 +160,7 @@ class RelayTest(unittest.TestCase):
             def write(value):
                 with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=5)) as conn:
                     body = json.dumps({"version": 0, "changes": {"note": value}})
-                    headers = {"Content-Type": "application/json", "X-Relayboard-Session": self.sessions[port]}
+                    headers = {"Content-Type": "application/json", "X-HandoffDeck-Session": self.sessions[port]}
                     conn.request("PATCH", "/api/items/" + task["id"], body, headers)
                     return conn.getresponse().status
             with ThreadPoolExecutor(max_workers=2) as pool:
@@ -156,7 +176,7 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(items, [t for t in before if t["owner"] in owners and t["status"] in {"todo", "active"}])
         with self.server() as port:
             self.api(port, status=403, Host="foreign.invalid")
-            self.api(port, path="/.relayboard/tasks.sqlite3", status=404)
+            self.api(port, path="/.handoffdeck/tasks.sqlite3", status=404)
             self.api(port, "POST", "/api/items", {"title": "跨站写入"}, 403, Origin="https://foreign.invalid")
             for invalid in ({"starts": "2026-02-29", "ends": "2026-03-01"}, {"starts": "2026-03-01"},
                             {"track": "main"}, {"owner": "joint"}, {"status": []}, {"unknown": 42}):

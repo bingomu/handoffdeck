@@ -80,7 +80,7 @@ export function renderRoadmap(items, { roadmap, html, states, openNodes, pending
   const unsorted = items.filter((r) => r.track === 'unassigned');
   const filtered = scope !== 'all' || trackScope !== 'all';
   target.innerHTML = `<div class="map-root">
-    <span class="map-root-symbol" aria-hidden="true"><svg><use href="#relay"/></svg></span>
+    <span class="map-root-symbol" aria-hidden="true"><svg><use href="#handoff-mark"/></svg></span>
     <div><h2>本次交付</h2><p>主干列出优先完成的任务，分支保留后续改进。</p></div>
     <div class="map-root-count"><strong>${completed(main)}<span> / ${main.length}</span></strong><small>${filtered ? '当前筛选 · ' : ''}主干待办已完成</small></div>
   </div>

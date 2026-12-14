@@ -2056,6 +2056,11 @@ footer .return-top {
 .brand {
   flex: none;
 }
+#brandCn {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 600;
+}
 .project {
   overflow-wrap: anywhere;
   font-weight: 600;
@@ -2241,6 +2246,11 @@ footer .return-top {
     top: -28px;
   }
 }
+@media (max-width: 350px) {
+  #brandCn {
+    display: none;
+  }
+}
 @media (max-width: 500px) {
   .mast {
     gap: 8px;
@@ -2249,6 +2259,9 @@ footer .return-top {
   .brand {
     font-size: 14px;
     gap: 6px;
+  }
+  .mast .divider {
+    display: none;
   }
   .project {
     font-size: 14px;

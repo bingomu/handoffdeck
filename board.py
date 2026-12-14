@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Relayboard: one local task store for the browser and command line."""
+"""HandoffDeck: one local task store for the browser and command line."""
 import argparse
 import json
 import os
@@ -94,7 +94,15 @@ def demo_items():
 
 class Board:
     def __init__(self, project, expect_instance=None):
-        self.folder = Path(project).resolve() / ".relayboard"
+        root = Path(project).resolve()
+        self.folder = root / ".handoffdeck"
+        # Reuse a preview database in place. Never split tasks across two stores.
+        legacy = root / ".relayboard"
+        if legacy.exists() or legacy.is_symlink():
+            if self.folder.exists() or self.folder.is_symlink():
+                raise Problem("同一项目下存在新旧两个待办目录，请先核对备份和要使用的目录。", 409,
+                              code="ambiguous_store")
+            self.folder = legacy
         self.path = self.folder / "tasks.sqlite3"
         self.expect_instance = expect_instance
 
@@ -107,7 +115,7 @@ class Board:
         try:
             self.folder.mkdir(mode=0o700, parents=True)
         except FileExistsError:
-            raise Problem("该目录已有 .relayboard，未覆盖。请选择其他目录或直接打开。") from None
+            raise Problem("该目录已有待办库，未覆盖。请选择其他目录或直接打开。") from None
         (self.folder / ".gitignore").write_text("*\n", encoding="utf-8")
         self.path.touch(mode=0o600, exist_ok=False)
         with closing(self.connect()) as db, db:
@@ -136,7 +144,7 @@ class Board:
     def info(self):
         with closing(self.connect()) as db:
             name, demo, instance = db.execute("SELECT name, demo, instance FROM project").fetchone()
-        return dict(app="relayboard", project=name, demo=bool(demo), instance=instance)
+        return dict(app="handoffdeck", project=name, demo=bool(demo), instance=instance)
 
     def items(self):
         with closing(self.connect()) as db:
@@ -154,9 +162,9 @@ class Board:
             return "demo"
         if app == root:
             return "root"
-        if app == root / "tools" / "relayboard":
+        if app == root / "tools" / "handoffdeck":
             return "tools"
-        if app == root / ".agents" / "skills" / "relayboard":
+        if app == root / ".agents" / "skills" / "handoffdeck":
             return "project-skill"
         return "external"
 
@@ -258,7 +266,7 @@ def handler(board):
                 if name not in ASSETS or file.resolve() != file or not file.is_file():
                     raise Problem("找不到该资源。", 404)
                 return self.send(200, file.read_bytes(), MIME[file.suffix])
-            if self.headers.get_all("X-Relayboard-Session") != [session]:
+            if self.headers.get_all("X-HandoffDeck-Session") != [session]:
                 raise Problem("工作台已重启或切换项目，请重新打开对应项目。", 409, code="session_changed")
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 100000 or self.headers.get_content_type() != "application/json":
@@ -291,7 +299,7 @@ def emit(value):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Relayboard 本地项目工作台")
+    parser = argparse.ArgumentParser(description="HandoffDeck（接力板）本地项目工作台")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="项目目录，默认当前目录")
     parser.add_argument("--expect-instance", help="仅操作交接语指定的项目库")
     commands = parser.add_subparsers(dest="command", required=True)
