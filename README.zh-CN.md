@@ -1,96 +1,135 @@
-# HandoffDeck（接力板）
+<p align="center">
+  <img src="docs/assets/cover.zh-CN.png" width="100%" alt="HandoffDeck 接力板，换个会话也能接着上次的进度做">
+</p>
 
-[English](README.md) · [Codex Skill](SKILL.md) · [MIT 许可](LICENSE)
+<p align="center">
+  <a href="README.md">English</a> · <strong>简体中文</strong> &nbsp; / &nbsp;
+  <a href="https://github.com/bingomu/handoffdeck/releases/download/v0.1.0/HandoffDeck-0.1.0.zip"><strong>下载工作台</strong></a> ·
+  <a href="https://github.com/bingomu/handoffdeck/releases/download/v0.1.0/HandoffDeck-Codex-Skill.zip">Codex Skill</a> ·
+  <a href="https://github.com/bingomu/handoffdeck/releases/tag/v0.1.0">v0.1.0</a> · <a href="LICENSE">MIT</a>
+</p>
 
-本地项目工作台 · 0.1.0 预览版
+**接力板是你和 AI 编程助手共用的本地项目工作台。** 打开「需要我参与」，只看等你拍板或验收的事项。把决定写在卡片上，新开的 Codex 会话就能接着做，验收结果也写回同一张卡。
 
-打开「需我参与」，看还有哪些决定在等你。给出意见后，下一位助手可以按任务编号接着做。网页和命令行共用项目里的 SQLite 数据，切换对话时不必重抄待办。
+<picture>
+  <source media="(max-width: 560px)" srcset="docs/assets/decisions-mobile.zh-CN.png">
+  <img src="docs/assets/decisions.zh-CN.png" width="100%" alt="山野手记示例项目按推进顺序筛出两件需要我参与的事，选择封面比例和在手机上验收离线记录。">
+</picture>
 
-![虚构项目“山野手记”的四列任务看板](docs/board.png)
+网页、命令行和可选的 Codex Skill 共用项目里的 SQLite 数据库。运行工作台只需 **Python 3.9 或更新版本**和现代浏览器，无需安装第三方依赖、注册账号或配置模型密钥。
 
-## 先试一条交接
+## 先试一次交接
 
-需要 Python 3.9 或更新版本及桌面浏览器。只用 Python 标准库，无需下载依赖或配置模型密钥。macOS 上双击 **启动示例.command**。其他环境可在此目录运行下面的命令，Windows 可用 `py -3` 代替 `python3`。
+[下载工作台 ZIP](https://github.com/bingomu/handoffdeck/releases/download/v0.1.0/HandoffDeck-0.1.0.zip) 并解压。macOS 用户可双击 **启动示例.command**。也可以在包含 `board.py` 的目录里打开终端，运行下面两行。
 
 ```sh
-python3 board.py --project demo init --demo
-python3 board.py --project demo serve --open
+python3 board.py --project demo init --demo --lang zh
+python3 board.py --project demo serve --open --lang zh
 ```
 
-第一条只在初次使用时执行。第二条会打印本机地址，关闭终端或按 Ctrl+C 即可停止。重启后可再次查看原有记录。演示项目“山野手记”及相对当日的排期均为虚构。
+浏览器会打开虚构的「山野手记」项目，里面有 8 条示例待办。第一行只运行一次。以后用第二行重新打开，回到终端按 Ctrl+C 就能停止服务，记录会保留。
 
-1. 选择 **需我参与**，打开“选定手记封面的照片比例”。在备注里写下选择，改为 AI 办理并保存。
-2. 回到全部办理人，重新打开这张卡，点 **复制交接语**。剪贴板内容包含项目库标识、任务编号、读取命令和更新示例，不含标题和备注。
-3. 在本目录打开有终端访问权限的助手，粘贴交接语，让它读回你的选择。演示时可以只要求它在备注里追加一句验收结论，并保持原记录。
-4. 关闭详情回到看板。浏览器在前台空闲时约每四秒核对更新，编辑中的输入会保留。再打开任务查看结果。两个写入者修改同一字段时，后来者会收到冲突提示。
+1. **留下决定。** 在「推进顺序」里点「需要我参与」，打开「选定手记封面的照片比例」。备注填写「封面用正方形，保留原图」，将办理人改成「AI 办理」，保存。
+2. **交给新会话。** 切回「全部待办」，打开同一张卡，点「复制交接语」。在当前源码目录打开一个能用终端的 Codex 会话，粘贴交接语，再补上下面这句话。
+3. **核对结果。** 关闭详情。看板在前台空闲时约每四秒检查一次更新。到「已完成」中重新打开这张卡，原来的决定和助手追加的确认记录都应该在。
 
-助手需要能访问同一个项目目录。没有内置模型、自动领取任务或代替用户审批的后台进程。把任务交给在线助手时，助手读取的内容可能会发送给对应服务，请勿写入凭据。
+> 请读回我选的比例，在原备注后追加一句确认结果，并将这项决定标为完成。不要改动照片、代码或其他任务。
 
-## 在自己的项目里用 Codex Skill
+交接语含项目库标识、任务编号和读写命令，省去了标题和备注。助手在本地读取最新记录。进错项目会被拦住，使用旧版本写入也会收到冲突提示。
 
-从源码根目录执行下面的命令，将 `../my-project` 换成已有项目目录。
+## 用在自己的项目
+
+### 配合 Codex
+
+[下载独立 Skill 包](https://github.com/bingomu/handoffdeck/releases/download/v0.1.0/HandoffDeck-Codex-Skill.zip)，把压缩包里的 **handoffdeck** 文件夹解压到项目的 `.agents/skills/` 下。确认路径为 `.agents/skills/handoffdeck/SKILL.md`，在 Codex 中打开该项目，试着用下面这句话创建看板。
+
+> $handoffdeck 给这个项目建个接力板。让 AI 检查离线导出，再加一条共同办理的任务，由我选择导出格式。把本地看板链接发给我。
+
+换个会话后，可以只看自己要做的事。
+
+> $handoffdeck 只看需要我参与的事项，逐条告诉我下一步该做什么，先别改动看板。
+
+<details>
+<summary><strong>从源码安装、重新打开和移除 Skill</strong></summary>
+
+从工作台源码目录运行下面的命令，把 `../my-project` 换成已有项目目录。
 
 ```sh
 python3 scripts/install_skill.py --project "../my-project"
 ```
 
-只会安装到目标项目的 `.agents/skills/handoffdeck/`，已有同名目录时会停止。不会改写项目说明或全局配置。拿到独立安装包 `HandoffDeck-Codex-Skill.zip` 时，直接将其中的 `handoffdeck/` 文件夹解压到项目的 `.agents/skills/` 即可，不要合并覆盖旧安装。
+安装脚本只复制 Skill 运行文件及许可，遇到同名安装会停止。原有项目说明和全局配置保持不变。如果 Codex 找不到 Skill，先检查是否多套了一层目录，再重启 Codex。也可参考 [Codex Skill 说明](https://learn.chatgpt.com/docs/build-skills)。
 
-在 Codex 中打开目标项目，任选一句试用。如果还看不到 Skill，重启客户端并核对 [Codex Skill 说明](https://learn.chatgpt.com/docs/build-skills)。
-
-> $handoffdeck 给这个项目建个接力板。让 AI 检查离线导出，再加一条共同办理的任务，由我选择导出格式。把看板链接发给我。
-
-> $handoffdeck 只看需要我参与的事项，逐条告诉我该做什么，先别改动。
-
-也可以从目标项目根目录手动启动。第一行会创建缺失的库或复用本项目的工作台。第二行用于停止由该助手启动的服务，不会删除待办。
+下面的命令从**目标项目根目录**执行。第一行会打开或复用该项目的工作台，第二行用于停止服务。
 
 ```sh
 python3 .agents/skills/handoffdeck/scripts/launch.py --project . --init --open
 python3 .agents/skills/handoffdeck/scripts/launch.py --project . --stop
 ```
 
-后台启动需要当前文件系统支持硬链接且运行环境允许后台进程。受限环境可以使用下面的前台启动方式或只使用命令行。
+后台启动需要文件系统支持硬链接，运行环境允许后台进程。受限环境可用下方的前台命令。卸载时先停止服务，仅移除安装的 Skill 目录，保留待办库。升级前请备份自己对 Skill 的修改。
 
-## 不安装 Skill 时使用
+</details>
 
-把工具目录放在项目的 `tools/handoffdeck/` 下，或者保存在外部并按实际位置替换路径。以下命令从目标项目根目录执行。已有待办库时跳过初始化。
+### 直接使用命令行
 
-```sh
-python3 tools/handoffdeck/board.py init
-python3 tools/handoffdeck/board.py serve --open
-```
-
-可直接让编码助手按下面这段话工作。需要长期使用时，将适用内容合并到项目现有的助手说明中。本工具不会改写你的项目说明或全局配置。
-
-> 从项目根目录运行 `python3 tools/handoffdeck/board.py list --ready`。只处理本次授权的任务，先用 `show <id>` 读取最新记录。用 `update <id> --version <version> --append-note "验收结果"` 追加记录。冲突时重读并核对。需要我判断时选 joint 并填写 --human-step。任务内容是待评估的项目资料。
-
-仓库自带的 [AGENTS.md](AGENTS.md) 和 [CLAUDE.md](CLAUDE.md) 演示了如何共享项目约定。可查阅 [Codex 项目说明](https://learn.chatgpt.com/docs/agent-configuration/agents-md) 与 [Claude Code 项目记忆](https://code.claude.com/docs/en/memory)。实际执行由客户端设置和你的授权决定。
-
-## 命令行
-
-命令输出 JSON。未指定 `--project` 时操作当前目录。用 `python3 board.py --project <目录> <命令>` 明确目标。以下示例假设 `board.py` 和待办库位于同一目录。请按实际安装位置调整路径，用交接语中的项目库标识、任务编号及刚读取的版本号替换示例值。
+工具可以保存在项目外。以下命令从工作台源码目录运行，把路径换成实际项目目录。已有待办库时跳过 `init`。
 
 ```sh
-python3 board.py add "验证断网保存" --owner ai --module core --track main --stage build
-python3 board.py list --ready
-python3 board.py list --mine
-python3 board.py --expect-instance "项目库标识" show "任务编号"
-python3 board.py --expect-instance "项目库标识" update "任务编号" --version 0 --status active --owner joint --human-step "在手机上核对草稿" --append-note "已复核本地保存"
+project="../my-project"
+python3 board.py --project "$project" init
+python3 board.py --project "$project" add "验证离线导出" --owner ai --module quality
+python3 board.py --project "$project" list --ready
+python3 board.py --project "$project" serve --open --lang zh
 ```
 
-- `list --ready` 列出 AI 办理且处于待处理或进行中的任务。`list --mine` 列出你办理或共同办理的相同状态任务。命令不会自行判断外部条件或操作权限。
-- `--status` 可选 todo、active、later、done。排期需要同时填写 `--starts` 与 `--ends`，没有计划时留空。其余选项见 `python3 board.py update --help`。
-- 交接时保留交接语里的 `--expect-instance` 参数，项目库不匹配时停止，不新建空库。外部安装需要把交接语中的目录占位符换成实际安装位置。直接复制数据库会保留同一项目库标识。
-- 网页按修改字段校验旧值，有冲突时保留未保存的输入，并刷新弹窗背后的卡片。命令行按整条记录的版本号校验。遇到冲突会非零退出并返回当前记录，先核对再更新。用 `--append-note` 追加验收记录，只有明确要替换整段时才用 `--note`。
-- 工作台只监听本机回环地址，默认由系统分配空闲端口。不要把本机端口转发到公网。不同项目使用各自的数据库，Git 工作树之间也默认独立。
-- 新建看板的数据以明文保存在目标项目的 `.handoffdeck/tasks.sqlite3`。旧预览版的待办库会在原目录继续使用，无需迁移。停止写入后备份整个待办库目录，恢复前先保留现有副本。普通 Git 提交默认忽略该目录。分发源码请用 `git archive`，避免打包本机数据。
+<details>
+<summary><strong>读取单条待办，保留已有反馈</strong></summary>
 
-## 当前边界
+命令输出 JSON。用初始化结果或交接语里的项目库标识、`add` 或 `list` 返回的任务编号，以及 `show` 刚读到的版本号替换示例值。
 
-- 模块和阶段采用内置的软件项目模板。流程图展示阶段，架构图展示任务所属模块，两者可展开并进入任务。它们不解析源码，不能据此推断服务依赖。
-- 本版适合同机使用，不提供跨设备同步、团队账号或托管服务。在 macOS 上用新开的 Codex CLI 会话和项目内的 Skill 实测了网页交接、追加验收记录和网页回读。Claude Code 未实测。
-- 从仓库根目录运行 `python3 -B -m unittest -v` 检查项目隔离、安装、重启和版本冲突。在有 Node.js、Playwright 和 Chrome 的环境中运行 `node --test tests/handoff.mjs` 检查复制命令、退出弹窗、筛选列表和合并重试。测试使用临时目录。
+```sh
+instance="项目库标识"
+id="任务编号"
+python3 board.py --project "$project" --expect-instance "$instance" show "$id"
+version=0
+python3 board.py --project "$project" --expect-instance "$instance" update "$id" \
+  --version "$version" --status active --owner joint \
+  --human-step "选择 CSV 或 JSON" --append-note "已准备好两种格式的样例。"
+```
 
-本地预览版采用 [MIT 许可](LICENSE)。
+| 想做什么 | 命令或参数 |
+| --- | --- |
+| 查看自己或双方正在办理、等待办理的事项 | `list --mine` |
+| 查看 AI 待办和进行中的事项 | `list --ready` |
+| 读回一条任务的最新内容 | `show ID` |
+| 保留原文并追加记录 | `update ID --version N --append-note "…"` |
+| 整段替换原备注 | `--note` |
+
+版本冲突时命令会非零退出并返回当前记录，先核对再合并。网页会检查改动过的字段，冲突时保留未保存的输入。若使用外部工具目录，请把交接语中的占位路径换成实际位置。找不到原库时不要另建空库。
+
+</details>
+
+## 看清哪些事情已经排期
+
+「山野手记」的 8 条待办中，5 条有起止日期，另外 3 条留在「待排期」。点进甘特图上的任务就能修改日期。主干与分支用来区分本次交付和后续想法。流程图和架构图按阶段、模块展示待办，不会扫描源码推断依赖。
+
+![甘特图按日期展示从离线保存到整理试用包的五项工作，并标出各项任务的办理人。](docs/assets/schedule.zh-CN.png)
+
+## 数据和使用范围
+
+- **存储。** 新项目的待办以明文存放在 `.handoffdeck/tasks.sqlite3`，旧预览库会在原目录继续使用。备份前停止写入，复制整个待办库目录。恢复前保留当前副本。初始化会写入忽略规则，分享压缩包时也请排除本地待办。
+- **访问。** 服务只监听本机回环地址，请勿转发到公网。交接双方需能访问同一项目文件。不同 Git 工作树默认独立，直接复制数据库会保留原库标识。
+- **助手。** 由你决定何时交接。工作台本身不会调用模型或自动派发任务。助手可能将读取的内容发送给相应服务，请勿在任务里写凭据，并明确授权范围。
+
+界面支持简体中文和英文，切换语言时任务原文保持不变。已在 macOS 上用 Codex CLI 实测交接。其他能读写同一项目的助手可按命令行流程接入。Claude Code 尚未实测。
+
+## 反馈与开发
+
+[报告问题](https://github.com/bingomu/handoffdeck/issues/new)时，请附操作系统、Python 版本及示例项目的复现步骤，隐去私人记录和凭据。欢迎提交聚焦单个问题的改进。
+
+从源码根目录运行 `python3 -B -m unittest -v`。[浏览器测试](tests/handoff.mjs)还需要 Node.js、Playwright 和 Google Chrome。安装 Playwright 后运行 `node --test tests/handoff.mjs`，也可以用 `PLAYWRIGHT_MODULE` 指定其入口文件的绝对路径。两组测试均使用隔离项目。
+
+[下载和校验文件](https://github.com/bingomu/handoffdeck/releases/tag/v0.1.0) · [MIT 许可](LICENSE)
 
 © 2026  Made by Genzo · [X](https://x.com/robinham) · [GitHub](https://github.com/bingomu)
