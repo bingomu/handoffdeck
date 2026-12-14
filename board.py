@@ -93,9 +93,10 @@ def demo_items():
 
 
 class Board:
-    def __init__(self, project):
+    def __init__(self, project, expect_instance=None):
         self.folder = Path(project).resolve() / ".relayboard"
         self.path = self.folder / "tasks.sqlite3"
+        self.expect_instance = expect_instance
 
     def init(self, name=None, demo=False):
         if name is None:
@@ -122,7 +123,15 @@ class Board:
     def connect(self):
         if not self.path.is_file() or self.path.resolve() != self.path:
             raise Problem("未找到本项目的待办库，请先在项目目录运行 init。")
-        return sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=5)
+        db = sqlite3.connect(self.path.as_uri() + "?mode=rw", uri=True, timeout=5)
+        if self.expect_instance is not None:
+            try:
+                if db.execute("SELECT instance FROM project").fetchone() != (self.expect_instance,):
+                    raise Problem("交接任务属于其他项目，请核对工作目录。", 409, code="project_mismatch")
+            except Exception:
+                db.close()
+                raise
+        return db
 
     def info(self):
         with closing(self.connect()) as db:
@@ -134,7 +143,22 @@ class Board:
             return [json.loads(row[0]) for row in db.execute("SELECT task FROM items ORDER BY rowid")]
 
     def board(self):
-        return dict(**self.info(), items=self.items(), modules=MODULES, roadmap={"stages": STAGES})
+        return dict(**self.info(), items=self.items(), modules=MODULES, roadmap={"stages": STAGES},
+                    handoff_layout=self.handoff_layout())
+
+    def handoff_layout(self):
+        # Only send a known layout, never a local path or a shell fragment.
+        root = self.folder.parent
+        app = WEB.parent
+        if root == app / "demo":
+            return "demo"
+        if app == root:
+            return "root"
+        if app == root / "tools" / "relayboard":
+            return "tools"
+        if app == root / ".agents" / "skills" / "relayboard":
+            return "project-skill"
+        return "external"
 
     @staticmethod
     def read(db, key):
@@ -169,10 +193,12 @@ class Board:
         with closing(self.connect()) as db, db:
             return self.insert(db, data)
 
-    def update(self, key, data):
+    def update(self, key, data, append_note=None):
         changes, previous = data.get("changes"), data.get("previous")
-        if not isinstance(changes, dict) or not changes or changes.keys() - DEFAULTS.keys():
+        if not isinstance(changes, dict) or (not changes and append_note is None) or changes.keys() - DEFAULTS.keys():
             raise Problem("请提供有效的变更字段。")
+        if append_note is not None and not append_note.strip():
+            raise Problem("请填写要追加的备注。")
         if "version" in data:
             if type(data["version"]) is not int:
                 raise Problem("版本号须为整数。")
@@ -188,6 +214,8 @@ class Board:
                 stale = any(old[k] not in (previous[k], v) for k, v in changes.items())
             if stale:
                 raise Problem("待办已更改，请核对最新内容后重试。", 409, code="field_conflict", item=old)
+            if append_note is not None:
+                changes["note"] = old["note"] + ("\n" if old["note"] else "") + append_note
             task = check({**old, **changes})
             if task != old:
                 task["version"] += 1
@@ -265,6 +293,7 @@ def emit(value):
 def main():
     parser = argparse.ArgumentParser(description="Relayboard 本地项目工作台")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="项目目录，默认当前目录")
+    parser.add_argument("--expect-instance", help="仅操作交接语指定的项目库")
     commands = parser.add_subparsers(dest="command", required=True)
     init = commands.add_parser("init", help="创建本地待办库")
     init.add_argument("--name")
@@ -281,13 +310,18 @@ def main():
     update = commands.add_parser("update", help="按已读版本更新待办")
     update.add_argument("id")
     update.add_argument("--version", required=True, type=int)
+    note = update.add_mutually_exclusive_group()
+    note.add_argument("--append-note", help="在原备注后另起一行追加记录")
     for command in (add, update):
         for field in DEFAULTS:
             if command is add and field == "title":
                 continue
-            command.add_argument("--" + field.replace("_", "-"), choices=CHOICES.get(field))
+            target = note if command is update and field == "note" else command
+            target.add_argument("--" + field.replace("_", "-"), choices=CHOICES.get(field))
     args = parser.parse_args()
-    board = Board(args.project)
+    if args.expect_instance is not None and args.command == "init":
+        raise Problem("交接任务不能初始化新的待办库。", 409, code="project_mismatch")
+    board = Board(args.project, args.expect_instance)
     fields = {k: v for k, v in vars(args).items() if k in DEFAULTS and v is not None}
     if args.command == "init":
         emit(board.init(args.name, args.demo))
@@ -306,7 +340,7 @@ def main():
     elif args.command == "add":
         emit(board.add(fields))
     elif args.command == "update":
-        emit(board.update(args.id, {"version": args.version, "changes": fields}))
+        emit(board.update(args.id, {"version": args.version, "changes": fields}, args.append_note))
     elif args.command == "list":
         items = board.items()
         if args.mine or args.ready:

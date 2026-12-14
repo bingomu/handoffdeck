@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,9 +19,16 @@ before(async () => {
 });
 after(async () => browser?.close());
 
-async function startBoard(t) {
+async function startBoard(t, layout) {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'));
-  const args = ['-B', script, '--project', root];
+  const location = layout === 'demo' ? root : join(root, '.agents', 'skills', 'relayboard');
+  if (layout) {
+    mkdirSync(location, { recursive: true });
+    copyFileSync(script, join(location, 'board.py'));
+    cpSync(join(dirname(script), 'web'), join(location, 'web'), { recursive: true });
+  }
+  const project = layout === 'demo' ? join(root, 'demo') : root;
+  const args = ['-B', layout ? join(location, 'board.py') : script, '--project', project];
   const cli = (...command) => JSON.parse(execFileSync(python, [...args, ...command], { encoding: 'utf8' }));
   let server;
   t.after(async () => {
@@ -32,12 +39,38 @@ async function startBoard(t) {
     }
     rmSync(root, { recursive: true, force: true });
   });
-  cli('init', '--name', 'Handoff test');
+  const info = cli('init', '--name', 'Handoff test', ...(layout === 'demo' ? ['--demo'] : []));
   server = spawn(python, [...args, 'serve', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
   const lines = createInterface({ input: server.stdout });
   const [line] = await once(lines, 'line', { signal: AbortSignal.timeout(8000) });
   lines.close();
-  return { cli, url: JSON.parse(line).url };
+  return { cli, root, info, url: JSON.parse(line).url };
+}
+
+for (const layout of ['project-skill', 'demo']) {
+  test('Copied command reads only the intended task — ' + layout, async (t) => {
+    const { cli, url, info, root } = await startBoard(t, layout);
+    const task = cli('add', '私有任务标题', '--owner', 'ai', '--note', '不应复制的备注');
+    const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
+    t.after(() => page.close());
+    page.setDefaultTimeout(5000);
+    await page.goto(url + '#' + task.id);
+    await page.locator('#handoff').click();
+    await page.getByText('已复制交接语').waitFor();
+    const prompt = await page.evaluate(() => navigator.clipboard.readText());
+    const health = await (await page.request.get(url + 'health')).json();
+    for (const secret of [root, task.title, task.note, health.session, info.project]) {
+      assert.ok(!prompt.includes(secret));
+    }
+    const commands = prompt.split('\n').filter(line => line.startsWith('python3 '));
+    const path = layout === 'demo' ? 'board.py --project demo' : '.agents/skills/relayboard/board.py --project .';
+    const base = 'python3 ' + path + ' --expect-instance ' + info.instance;
+    assert.equal(commands[0], base + ' show ' + task.id);
+    assert.ok(commands[1].startsWith(base + ' update ' + task.id + ' --version '));
+    assert.ok(commands[1].includes('--append-note'));
+    const saved = execFileSync(python, commands[0].split(' ').slice(1), { cwd: root, encoding: 'utf8' });
+    assert.deepEqual(JSON.parse(saved), task);
+  });
 }
 
 for (const scenario of ['close', 'escape', 'filter', 'merge']) {

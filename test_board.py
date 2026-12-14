@@ -76,6 +76,30 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(self.api(restarted)["items"], [newer])
         self.assertEqual(self.run_cli("list", project=self.b), [])
 
+    def test_guarded_handoff_keeps_feedback_and_checks_the_project(self):
+        info = self.run_cli("init")
+        guard = ("--expect-instance", info["instance"])
+        self.run_cli(*guard, "init", project=self.b, expect=1)
+        self.assertFalse(self.b.exists())
+        task = self.run_cli("add", "对照封面", "--note", "保留原图")
+        self.run_cli("init", project=self.b)
+        with self.server(project=self.b) as port:
+            other = self.api(port, "POST", "/api/items", {"id": task["id"], "title": "其他任务"}, 201)
+            for cmd in [("show", task["id"]), ("update", task["id"], "--version", "0", "--status", "done")]:
+                failed = self.run_cli(*guard, *cmd, project=self.b, expect=1)
+                self.assertEqual(failed["code"], "project_mismatch")
+                self.assertNotIn("item", failed)
+            self.assertEqual(self.api(port)["items"], [other])
+        self.assertEqual(self.run_cli(*guard, "show", task["id"]), task)
+        update = (*guard, "update", task["id"])
+        first = self.run_cli(*update, "--version", "0", "--append-note", "比例已核对", "--status", "active")
+        self.assertEqual(first["note"], "保留原图\n比例已核对")
+        stale = self.run_cli(*update, "--version", "0", "--append-note", "旧结论", expect=1)
+        self.assertEqual(stale["item"], first)
+        for invalid in ("  ", "x" * 12000):
+            self.run_cli(*update, "--version", "1", "--append-note", invalid, "--status", "done", expect=1)
+        self.assertEqual(self.run_cli("show", task["id"]), first)
+
     def test_old_tab_cannot_write_after_port_reuse(self):
         info = self.run_cli("init")
         self.run_cli("init", project=self.b)
