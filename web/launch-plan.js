@@ -1,5 +1,12 @@
-const filters = { all: '全部待办', ai: 'AI 办理', human: '需要我参与', wait: '待分配' };
-const owners = { ai: 'AI 办理', human: '你办理', joint: '共同办理', unassigned: '待分配' };
+import { owners } from './channels.js';
+import { tr } from './i18n.js';
+
+const filters = {
+  all: tr('全部待办', 'All open'),
+  ai: owners.ai,
+  human: tr('需要我参与', 'Needs me'),
+  wait: owners.unassigned,
+};
 const trackRank = { main: 0, unassigned: 1, branch: 2 };
 
 function group(row) {
@@ -15,7 +22,7 @@ function activeTask(row) {
 export function launchSteps(roadmap, records) {
   const stages = Object.entries(roadmap.stages).sort(([, a], [, b]) => a.order - b.order);
   const byId = new Map(stages.map(([id, stage]) => [id, { ...stage, items: [] }]));
-  const other = { title: '待归类', items: [] };
+  const other = { title: tr('待归类', 'Unsorted'), items: [] };
   for (const row of records.values()) (byId.get(row.stage) || other).items.push(row);
   const steps = [...byId.values(), other].filter((step) => step.items.length);
   for (const step of steps) {
@@ -31,7 +38,7 @@ export function launchSteps(roadmap, records) {
 
 function nextAction(row, html, className) {
   if (group(row) !== 'human' || !row.human_step || !activeTask(row)) return '';
-  return `<p class="${className}">你的下一步 · ${html(row.human_step)}</p>`;
+  return `<p class="${className}">${tr('你的下一步', 'Your next step')} · ${html(row.human_step)}</p>`;
 }
 
 export function renderLaunchHome(panel, steps, { html, scope, trackScope }) {
@@ -44,13 +51,13 @@ export function renderLaunchHome(panel, steps, { html, scope, trackScope }) {
         (trackScope === 'all' || item.track === trackScope),
     );
     if (!row) continue;
-    const label = row.status === 'active' ? '进行中' : '下一项';
+    const label = row.status === 'active' ? tr('进行中', 'In progress') : tr('下一项', 'Up next');
     panel.hidden = false;
     panel.innerHTML = `<div>
       <p class="next-label">${label} · ${html(step.title)} · ${owners[row.owner]}</p>
       <h2><button class="launch-next-title" data-open="${html(row.id)}">${html(row.title)}</button></h2>
       ${nextAction(row, html, 'next-instruction')}
-    </div><button class="primary" data-launch-first="${first}">查看推进顺序 →</button>`;
+    </div><button class="primary" data-launch-first="${first}">${tr('查看推进顺序', 'View next steps')} →</button>`;
     return;
   }
   panel.hidden = true;
@@ -59,7 +66,10 @@ export function renderLaunchHome(panel, steps, { html, scope, trackScope }) {
 
 export function renderLaunch(target, roadmap, steps, records, { html, states, first }) {
   if (!steps.length) {
-    target.innerHTML = '<p class="empty">还没有待办。添加任务后，可以在这里按阶段查看。</p>';
+    target.innerHTML = `<p class="empty">${tr(
+      '还没有待办。添加任务后，可以在这里按阶段查看。',
+      'Add a task to see your next steps by stage.',
+    )}</p>`;
     return;
   }
   const rows = steps.flatMap((step) => step.items);
@@ -99,10 +109,10 @@ export function renderLaunch(target, roadmap, steps, records, { html, states, fi
     if (!items.length || first !== 'all') return '';
     const open = target.querySelector(`[data-disclosure="${status}"]`)?.open;
     return `<details class="launch-archive" data-disclosure="${status}" ${open ? 'open' : ''}>
-      <summary>${html(states[status])} <span>${items.length} 项</span></summary>
+      <summary>${html(states[status])} <span>${items.length}${tr(' 项', '')}</span></summary>
       <ul>${items.map(task).join('')}</ul></details>`;
   }
-  target.innerHTML = `<nav class="launch-filters" aria-label="按办理人筛选">${buttons}</nav>
-    ${sections || '<p class="empty">当前没有符合条件的待办。</p>'}
+  target.innerHTML = `<nav class="launch-filters" aria-label="${tr('按办理人筛选', 'Filter by owner')}">${buttons}</nav>
+    ${sections || `<p class="empty">${tr('当前没有符合条件的待办。', 'No open tasks match this filter.')}</p>`}
     ${archive('later')}${archive('done')}`;
 }

@@ -2075,6 +2075,36 @@ footer .return-top {
   border-radius: 5px;
   flex: none;
 }
+#language {
+  margin-inline-start: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+#language:hover {
+  background: var(--tint);
+}
+@media (max-width: 550px) {
+  .mast {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mast .project {
+    order: 2;
+    flex: 1 0 68%;
+  }
+  .mast #demoLabel {
+    order: 3;
+  }
+  .mast .divider {
+    display: none;
+  }
+}
 #channelNav summary {
   user-select: none;
 }

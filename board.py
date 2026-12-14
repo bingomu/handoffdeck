@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 WEB = Path(__file__).resolve().parent / "web"
 ASSETS = {"index.html", "board.css", "board.js", "roadmap.js", "roadmap.css",
-          "channels.js", "launch-plan.js"}
+          "channels.js", "launch-plan.js", "i18n.js"}
 MIME = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}
 MODULES = {"product": "需求与体验", "ui": "界面", "core": "核心功能", "data": "数据",
            "quality": "测试与验收", "release": "交付", "unassigned": "待归类"}
@@ -67,9 +67,32 @@ def check(task):
     return task
 
 
-def demo_items():
+def demo_items(language="zh"):
     def day(offset):
         return (date.today() + timedelta(days=offset)).isoformat()
+
+    if language == "en":
+        return [
+            dict(title="Keep journals offline by default", module="product", stage="define",
+                 owner="human", track="main", status="done", starts=day(-3), ends=day(-2)),
+            dict(title="Save a draft in airplane mode", module="core", stage="build",
+                 owner="ai", track="main", status="done", starts=day(-2), ends=day(-1)),
+            dict(title="Restore drafts after a restart", module="data", stage="build",
+                 owner="ai", track="main", status="active", starts=day(-1), ends=day(1),
+                 note="Keep the original photo and the last saved caption."),
+            dict(title="Choose a cover photo ratio", module="ui", stage="build", owner="human",
+                 human_step="Choose a square or landscape crop.", track="main", priority="P1"),
+            dict(title="Verify the offline export", module="quality", stage="verify",
+                 owner="joint", track="main", status="active", starts=day(0), ends=day(2),
+                 human_step="Open the exported journal on your phone.",
+                 note="Include saved walks only. Exclude drafts and deleted entries."),
+            dict(title="Write the first-run guide", module="release", stage="ship", owner="ai",
+                 track="main", starts=day(3), ends=day(4)),
+            dict(title="Show photo locations on a map", module="core", stage="build",
+                 owner="ai", track="branch", status="later"),
+            dict(title="Export trips in bulk", module="data", stage="ship", owner="joint",
+                 track="branch", status="later", human_step="Pick the first file format to support."),
+        ]
 
     return [
         dict(title="确定首版只支持离线记录", module="product", stage="define", owner="human",
@@ -106,9 +129,9 @@ class Board:
         self.path = self.folder / "tasks.sqlite3"
         self.expect_instance = expect_instance
 
-    def init(self, name=None, demo=False):
+    def init(self, name=None, demo=False, language="zh"):
         if name is None:
-            name = "山野手记" if demo else self.folder.parent.name
+            name = ("Field Notes" if language == "en" else "山野手记") if demo else self.folder.parent.name
         name = name.strip()
         if not 1 <= len(name) <= 120:
             raise Problem("项目名称须为 1 至 120 字。")
@@ -124,7 +147,7 @@ class Board:
             db.execute("INSERT INTO project VALUES (?, ?, ?)", (name, int(demo), str(uuid.uuid4())))
             db.execute("CREATE TABLE items (id TEXT PRIMARY KEY, task TEXT NOT NULL)")
             if demo:
-                for item in demo_items():
+                for item in demo_items(language):
                     self.insert(db, item)
         return self.info()
 
@@ -306,9 +329,11 @@ def main():
     init = commands.add_parser("init", help="创建本地待办库")
     init.add_argument("--name")
     init.add_argument("--demo", action="store_true")
+    init.add_argument("--lang", choices=("en", "zh"), default="zh", help="Language of the sample tasks")
     serve = commands.add_parser("serve", help="在本机打开工作台")
     serve.add_argument("--port", type=int, default=0)
     serve.add_argument("--open", action="store_true")
+    serve.add_argument("--lang", choices=("en", "zh"), help="Open the board in English or Chinese")
     filters = commands.add_parser("list", help="列出待办").add_mutually_exclusive_group()
     filters.add_argument("--mine", action="store_true", help="本人或共同办理的未完成、未暂缓待办")
     filters.add_argument("--ready", action="store_true", help="AI 办理的待处理及进行中待办")
@@ -332,7 +357,7 @@ def main():
     board = Board(args.project, args.expect_instance)
     fields = {k: v for k, v in vars(args).items() if k in DEFAULTS and v is not None}
     if args.command == "init":
-        emit(board.init(args.name, args.demo))
+        emit(board.init(args.name, args.demo, args.lang))
     elif args.command == "serve":
         info = board.info()
         board.expect_instance = info["instance"]
@@ -340,6 +365,8 @@ def main():
             raise Problem("端口须在 0 至 65535 之间。")
         with ThreadingHTTPServer(("127.0.0.1", args.port), handler(board)) as server:
             url = f"http://127.0.0.1:{server.server_port}/"
+            if args.lang:
+                url += "?lang=" + args.lang
             emit(dict(**info, url=url))
             if args.open:
                 webbrowser.open(url)

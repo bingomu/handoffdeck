@@ -51,7 +51,7 @@ for (const layout of ['project-skill', 'demo']) {
   test('Copied command reads only the intended task — ' + layout, async (t) => {
     const { cli, url, info, root } = await startBoard(t, layout);
     const task = cli('add', '私有任务标题', '--owner', 'ai', '--note', '不应复制的备注');
-    const page = await browser.newPage({ permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await browser.newPage({ locale: 'zh-CN', permissions: ['clipboard-read', 'clipboard-write'] });
     t.after(() => page.close());
     page.setDefaultTimeout(5000);
     await page.goto(url + '#' + task.id);
@@ -77,7 +77,7 @@ for (const scenario of ['close', 'escape', 'filter', 'merge']) {
   test(`CLI completes a task during a browser edit — ${scenario}`, async (t) => {
     const { cli, url } = await startBoard(t);
     const task = cli('add', '校对导出时间', '--owner', 'ai', '--note', '初稿');
-    const page = await browser.newPage({ viewport: { width: 1360, height: 860 } });
+    const page = await browser.newPage({ locale: 'zh-CN', viewport: { width: 1360, height: 860 } });
     t.after(() => page.close());
     page.setDefaultTimeout(5000);
     const filtered = scenario === 'filter';
@@ -126,3 +126,27 @@ for (const scenario of ['close', 'escape', 'filter', 'merge']) {
     assert.deepEqual(cli('show', task.id), expected);
   });
 }
+
+test('Changing the UI language preserves the board, task text and handoff identity', async (t) => {
+  const { cli, url, info } = await startBoard(t, 'project-skill');
+  const task = cli('add', '接力板 · ship it', '--owner', 'ai', '--note', '全局看板');
+  const page = await browser.newPage({ locale: 'en-US', permissions: ['clipboard-read', 'clipboard-write'] });
+  t.after(() => page.close());
+  page.setDefaultTimeout(5000);
+  await page.goto(url + '?view=list');
+  await page.locator('#items [data-open="' + task.id + '"]').click();
+  assert.equal(await page.locator('#detailTitle').innerText(), 'Task details');
+  assert.equal(await page.locator('#editTitle').inputValue(), task.title);
+  assert.equal(await page.locator('#note').inputValue(), task.note);
+  await page.locator('#handoff').click();
+  await page.getByText('Handoff copied').waitFor();
+  const prompt = await page.evaluate(() => navigator.clipboard.readText());
+  assert.ok(prompt.includes('--expect-instance ' + info.instance + ' show ' + task.id));
+  assert.ok(!/[\u4e00-\u9fff]/.test(prompt));
+  await page.keyboard.press('Escape');
+  await page.locator('#language').click();
+  await page.locator('#items [data-open="' + task.id + '"]').click();
+  assert.equal(await page.locator('#detailTitle').innerText(), '待办详情');
+  assert.equal(await page.locator('#note').inputValue(), task.note);
+  assert.deepEqual(cli('show', task.id), task);
+});

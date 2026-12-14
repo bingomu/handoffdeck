@@ -5,7 +5,7 @@ description: Manage a local HandoffDeck task board for a project. Use when asked
 
 # HandoffDeck (接力板)
 
-Use the bundled Python 3.9+ CLI. Answer in the user's language. The board UI uses Simplified Chinese.
+Use the bundled Python 3.9+ CLI. Answer in the user's language. The board follows the browser language and offers English and Simplified Chinese. Switching the interface leaves task text unchanged.
 
 ## Find the right board
 
