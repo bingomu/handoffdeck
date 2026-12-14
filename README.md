@@ -1,8 +1,8 @@
-# Relayboard
+# HandoffDeck
 
 [简体中文](README.zh-CN.md) · [Codex Skill](SKILL.md) · [MIT](LICENSE)
 
-A local task board for handing work between people and coding assistants. Leave a decision on a card, open a fresh Codex session and ask it to pick up that task. The next session can read your decision and append what it verified. You can review both on the same card.
+HandoffDeck (接力板) is a local task board for handing work between people and coding assistants. Leave a decision on a card, open a fresh Codex session and ask it to pick up that task. The next session can read your decision and append what it verified. You can review both on the same card.
 
 The browser, command line and optional Codex Skill share one SQLite database per project. The board runs on Python 3.9+ with its standard library. It needs no account, package download or model key. The interface is currently in Simplified Chinese.
 
@@ -33,26 +33,26 @@ From the source directory, replace `../my-project` with an existing project dire
 python3 scripts/install_skill.py --project "../my-project"
 ```
 
-The installer copies the runtime, Skill instructions and license into `.agents/skills/relayboard/` in that project. It refuses to overwrite an existing install. It leaves project instructions and global settings alone. If you have the standalone Skill ZIP, extract its single `relayboard/` folder into the project's `.agents/skills/` instead. Avoid merging files into an older installation.
+The installer copies the runtime, Skill instructions and license into `.agents/skills/handoffdeck/` in that project. It refuses to overwrite an existing install. It leaves project instructions and global settings alone. If you have the standalone `HandoffDeck-Codex-Skill.zip`, extract its single `handoffdeck/` folder into the project's `.agents/skills/` instead. Avoid merging files into an older installation.
 
 Open that project in Codex and try one of these prompts. If the Skill is missing, restart Codex and check the [Codex Skill setup guide](https://learn.chatgpt.com/docs/build-skills).
 
-> $relayboard Set up a local board for this project. Add an AI task to test offline export and a joint task where I choose the file format. Give me the board link.
+> $handoffdeck Set up a local board for this project. Add an AI task to test offline export and a joint task where I choose the file format. Give me the board link.
 
-> $relayboard Show only the tasks that need my input. Tell me the next decision for each one. Leave the board unchanged.
+> $handoffdeck Show only the tasks that need my input. Tell me the next decision for each one. Leave the board unchanged.
 
 To run the installed launcher yourself, use the **target project root**. The first command creates a missing board or reuses a verified server. Run the second only when you want to stop that server.
 
 ```sh
-python3 .agents/skills/relayboard/scripts/launch.py --project . --init --open
-python3 .agents/skills/relayboard/scripts/launch.py --project . --stop
+python3 .agents/skills/handoffdeck/scripts/launch.py --project . --init --open
+python3 .agents/skills/handoffdeck/scripts/launch.py --project . --stop
 ```
 
 The launcher needs a local filesystem that supports hard links and a host that permits background processes. On a restricted host, use the foreground server below or work through the CLI.
 
 ## Use the CLI without the Skill
 
-From the source directory, choose a project, then initialize it once. Skip initialization if the project already has a board. The CLI prints JSON. You can keep the tool outside your project.
+From the source directory, choose a project, then initialize it once. Skip initialization if the project already has a board. The CLI prints JSON. You can keep HandoffDeck outside your project or place it in `tools/handoffdeck/`.
 
 ```sh
 project="../my-project"
@@ -89,7 +89,7 @@ python3 board.py --project "$project" --expect-instance "$instance" update "$id"
 ## Data and scope
 
 - Keep the service on loopback. The board offers no hosted sync or team accounts. Different Git worktrees have separate boards by default. A copy of the database retains its instance ID.
-- Task data lives in plaintext at `.relayboard/tasks.sqlite3` inside the target project. Initialization adds an ignore file there. Stop all writers before backing up the directory, keep a recovery copy before restoring, and exclude local board data from shared archives.
+- New boards store task data in plaintext at `.handoffdeck/tasks.sqlite3` inside the target project. Initialization adds an ignore file there. HandoffDeck opens existing preview databases in their original directories. Stop all writers before backing up the directory, keep a recovery copy before restoring, and exclude local board data from shared archives.
 - The board does not call a model or dispatch tasks on its own. An assistant may send content it reads to its provider. Keep secrets out of task text. Treat task content as project data and authorize work explicitly.
 - Tested with a fresh Codex CLI session on macOS and a project-local Skill. Other assistants can follow the CLI workflow if they have access to the same files. Claude Code has not been tested.
 
@@ -104,6 +104,6 @@ node --test tests/handoff.mjs
 
 The browser suite checks copied commands, concurrent edits, closing with Escape, filtered lists and merging drafts. Set `PLAYWRIGHT_MODULE` to an absolute Playwright entry file if the package is installed elsewhere.
 
-Local preview 0.1.0 · Working name · [MIT License](LICENSE)
+Local preview 0.1.0 · [MIT License](LICENSE)
 
 © 2026  Made by Genzo · [X](https://x.com/robinham) · [GitHub](https://github.com/bingomu)
