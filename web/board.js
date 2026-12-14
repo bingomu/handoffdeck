@@ -494,12 +494,21 @@ function showHumanStep() {
 function changes() {
   return Object.fromEntries(Object.entries(values()).filter(([k, v]) => edit[k] !== v));
 }
+function restoreTaskFocus(id) {
+  const opener = lastOpener?.isConnected && lastOpener.getClientRects().length
+    ? lastOpener
+    : [...document.querySelectorAll('[data-open="' + id + '"]')].find(el => el.getClientRects().length);
+  (opener || $('#add')).focus({ preventScroll: true });
+  lastOpener = null;
+}
 function dismiss() {
   if (edit && pending.has(edit.id)) return false;
   if (edit && Object.keys(changes()).length && !confirm('修改尚未保存。放弃这次修改？')) return false;
+  const id = edit?.id;
   edit = null;
   $('#detail').close();
   history.replaceState(null, '', location.pathname + location.search);
+  if (id) restoreTaskFocus(id);
   return true;
 }
 function openDetail(id) {
@@ -662,6 +671,12 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (b.dataset.move) {
+    // A quick action is only valid for the column that displayed it.
+    if (records.get(b.dataset.move)?.status !== b.closest('[data-column]')?.dataset.column) {
+      render();
+      say('任务状态已变更，请查看最新进度。');
+      return;
+    }
     quick(b.dataset.move, b.dataset.to, true);
     return;
   }
@@ -702,7 +717,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (action === 'close-detail') {
-    if (dismiss()) lastOpener?.focus();
+    dismiss();
     return;
   }
   if (action === 'close-new') {
@@ -827,7 +842,7 @@ document.addEventListener('submit', async (e) => {
       $('#detail').close();
       history.replaceState(null, '', location.pathname + location.search);
       render();
-      document.querySelector('[data-open="' + id + '"]')?.focus();
+      restoreTaskFocus(id);
       say('已保存');
     } catch (err) {
       if (err.conflict) {
@@ -873,6 +888,9 @@ document.addEventListener('submit', async (e) => {
           conflict.map((k) => labels[k] + '「' + describe(k, latest[k]) + '」').join('、') +
           '。你的输入仍在，确认后可再次保存。';
         edit = { ...latest };
+        // The cache already holds this version, so polling will skip it. Keep
+        // every projection current now, without replacing the draft in the dialog.
+        render();
       } else $('#editError').textContent = err.message || '未保存，请重试。';
     } finally {
       submit.disabled = false;
