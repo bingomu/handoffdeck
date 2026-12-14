@@ -327,6 +327,7 @@ def main():
         emit(board.init(args.name, args.demo))
     elif args.command == "serve":
         info = board.info()
+        board.expect_instance = info["instance"]
         if not 0 <= args.port <= 65535:
             raise Problem("端口须在 0 至 65535 之间。")
         with ThreadingHTTPServer(("127.0.0.1", args.port), handler(board)) as server:

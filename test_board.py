@@ -123,6 +123,16 @@ class RelayTest(unittest.TestCase):
             self.assertEqual(self.api(port)["items"], [task])
             self.api(port, "POST", "/api/items", {"title": "新页面可以创建"}, 201)
 
+    def test_replaced_project_rejects_an_open_tab(self):
+        self.run_cli("init")
+        self.run_cli("init", project=self.b)
+        with self.server() as port:
+            (self.a / ".relayboard").rename(self.a / "backup")
+            (self.b / ".relayboard").rename(self.a / ".relayboard")
+            error = self.api(port, "POST", "/api/items", {"title": "不能写入其他库"}, 409)
+            self.assertEqual(error["code"], "project_mismatch")
+            self.assertEqual(self.run_cli("list"), [])
+
     def test_concurrent_writers(self):
         self.run_cli("init")
         task = self.run_cli("add", "测试并发")
