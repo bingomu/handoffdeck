@@ -1,0 +1,8 @@
+.relayboard/
+demo/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+.env*
+.DS_Store
