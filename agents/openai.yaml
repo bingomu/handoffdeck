@@ -1,0 +1,4 @@
+interface:
+  display_name: "Relayboard"
+  short_description: "Manage local tasks and handoffs with Codex"
+  default_prompt: "Use $relayboard to show which tasks need my input in this project."
