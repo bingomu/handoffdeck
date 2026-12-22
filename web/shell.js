@@ -61,9 +61,11 @@ const layout = dialog.querySelector('#settingsLayout');
 
 // Anchor the label to the visible icon, including after the rail has scrolled.
 let hinted;
+let keyboardHint = false;
 function dismissLabel() {
   hinted?.classList.remove('show-label');
   hinted = null;
+  keyboardHint = false;
 }
 function placeLabel() {
   if (!hinted) return;
@@ -74,22 +76,31 @@ function showLabel(event) {
   if (mobile.matches || !document.body.classList.contains('sidebar-closed')) return;
   const button = event.target.closest('button');
   if (!button || event.pointerType === 'touch') return;
-  if (event.type === 'focusin' && !button.matches(':focus-visible')) return;
+  const keyboard = event.type === 'focusin';
+  if (keyboard && !button.matches(':focus-visible')) return;
+  // Layout changes can fire pointerover under a stationary mouse. Only actual
+  // movement should take the label away from a keyboard user.
+  if (keyboardHint && event.type === 'pointerover') return;
   dismissLabel();
+  keyboardHint = keyboard;
   hinted = button;
   placeLabel();
   button.classList.add('show-label');
 }
 sidebar.addEventListener('pointerover', showLabel);
 sidebar.addEventListener('focusin', showLabel);
+sidebar.addEventListener('pointermove', event => {
+  if (keyboardHint && (event.movementX || event.movementY)) showLabel(event);
+});
 function leaveLabel(event) {
+  if (keyboardHint !== (event.type === 'focusout')) return;
   if (hinted?.contains(event.target) && !hinted.contains(event.relatedTarget)) dismissLabel();
 }
 sidebar.addEventListener('pointerout', leaveLabel);
 sidebar.addEventListener('focusout', leaveLabel);
 sidebar.addEventListener('click', dismissLabel);
 scroll.addEventListener('scroll', placeLabel);
-window.addEventListener('resize', dismissLabel);
+window.addEventListener('resize', placeLabel);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') dismissLabel();
 });

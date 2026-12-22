@@ -1412,9 +1412,16 @@ test('Desktop navigation keeps usable icons, labels and settings when collapsed 
     assert.equal(await first.getAttribute('aria-pressed'), 'true');
     assert.equal((await rail.boundingBox()).width, compact.width);
     await page.keyboard.press('Tab');
-    // A delayed pointer exit from the previous icon must not hide the keyboard hint.
+    // Rendering a tab under a stationary mouse can queue boundary events after Tab.
+    const focusedLabel = rail.locator('button:focus-visible .nav-label');
     await first.dispatchEvent('pointerout', { pointerType: 'mouse' });
-    assert.equal(await rail.locator('button:focus-visible .nav-label').evaluate(el => getComputedStyle(el).opacity), '1');
+    await first.dispatchEvent('pointerover', { pointerType: 'mouse' });
+    assert.equal(await focusedLabel.evaluate(el => getComputedStyle(el).opacity), '1');
+    assert.equal(await rail.locator('button.show-label').count(), 1);
+    await page.mouse.move(icon.x + icon.width / 2, icon.y + icon.height / 2);
+    await last.hover();
+    assert.equal(await last.locator('.nav-label').evaluate(el => getComputedStyle(el).opacity), '1');
+    assert.equal(await rail.locator('button.show-label').count(), 1);
     await analytics.focus();
     await page.keyboard.press('Enter');
     assert.equal(await analytics.getAttribute('aria-pressed'), 'true');
