@@ -11,9 +11,17 @@
 
 **HandoffDeck is a local workspace for people and coding agents.** See which projects have shipped, which earn revenue and which need a decision. Open a project to hand one task to a fresh Codex session and review its findings beside your original note.
 
-**Start here.** Unzip the workbench and run `python3 scripts/launch.py --hub --open` in the folder with `board.py`. Or [try a fictional project](#try-a-handoff) first.
+## Install or update with one prompt
 
-**Prefer chat?** The smaller Agent Skill includes the local runtime. [Connect Cindy, Orca or T3 Code](#connect-an-ai-assistant). Either download is sufficient.
+Copy this line into Codex, Cindy, Orca or T3 Code. Use an agent with internet access and a local shell. Send the same line again for updates.
+
+```text
+Install or update HandoffDeck via https://raw.githubusercontent.com/bingomu/handoffdeck/main/llms.txt
+```
+
+The Skill includes the local workbench. Your agent checks for a newer stable release, backs up before upgrading and stops if local edits are at risk. In a new chat, say “Open my HandoffDeck project hub.”
+
+[Agent instructions](llms.txt) · [Manual Skill setup](#connect-an-ai-assistant) · [Standalone workbench](#start-in-the-project-hub) · [Try a demo](#try-a-handoff)
 
 <picture>
   <source media="(max-width: 560px)" srcset="docs/assets/board-mobile.en.png">
@@ -365,6 +373,8 @@ The copied prompt carries the board ID, task ID and CLI instructions. It leaves 
 
 ### Connect an AI assistant
 
+To have your agent do the setup, [copy the prompt above](#install-or-update-with-one-prompt). The steps below are for manual installation.
+
 Unzip either archive. In the `handoffdeck` folder containing `SKILL.md`, run the following command or ask your local assistant to run it.
 
 ```sh
@@ -469,6 +479,8 @@ With [Archify](https://github.com/tt-a1i/archify), Node.js and Chrome or Chromiu
 HandoffDeck uses the highest eligible stable version in `~/.agents/skills/archify` or `~/.codex/skills/archify`. Set `HANDOFFDECK_ARCHIFY` to the absolute path of a trusted Archify installation to select it explicitly, or to an empty string to turn off Archify workflow rendering.
 
 ## Check for updates
+
+For an update, [send the same prompt](#install-or-update-with-one-prompt) to your agent. No version number is needed.
 
 Every hub and project view shows the installed HandoffDeck and Archify versions in the footer. When you open the workspace and while the tab is active, HandoffDeck checks [HandoffDeck releases](https://github.com/bingomu/handoffdeck/releases/latest) and the [Archify stable manifest](https://archify.si/skill-updates/archify/stable.json) or [Archify releases](https://github.com/tt-a1i/archify/releases/latest). These requests omit project data, credentials and local versions. Automatic checks share a 24-hour cache in `versions.sqlite3`. A failed check leaves the latest version unconfirmed.
 

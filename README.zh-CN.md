@@ -11,9 +11,17 @@
 
 **接力板是你和 AI 编程助手共用的本地项目工作台。** 一眼看清哪些项目已发布、哪些已有收入、哪些还等你拍板。进入项目，把决定写在待办卡上，新开的 Codex 会话就能接着做，验收结果也写回同一张卡。
 
-**首次使用**　下载工作台，解压后在包含 `board.py` 的目录运行 `python3 scripts/launch.py --hub --open --lang zh`。macOS 也可以双击「启动项目总览.command」。想先看看效果，可打开[虚构示例](#先试一次交接)。
+## 一句话安装或更新
 
-**只想在对话里用**　下载通用 Skill 即可，已包含本地工作台运行文件。Cindy、Orca 和 T3 Code 的安装方式见[接入 AI 助手](#接入-ai-助手)。两份包任选其一。
+复制下面这句话，发给 Codex、Cindy、Orca 或 T3 Code 里能联网、能在本机执行命令的 AI。以后更新也用同一句。
+
+```text
+请按 https://raw.githubusercontent.com/bingomu/handoffdeck/main/llms.txt 安装或更新接力板并验证。
+```
+
+通用 Skill 自带本地工作台。AI 会先检查最新稳定版，有新版才备份并升级。如果升级可能覆盖本机定制，AI 会先停下来告诉你。完成后新开对话，说「用接力板打开项目总览」。
+
+[查看 AI 安装说明](llms.txt) · [手动安装 Skill](#接入-ai-助手) · [独立运行工作台](#从项目总览开始) · [试用示例](#先试一次交接)
 
 <picture>
   <source media="(max-width: 560px)" srcset="docs/assets/decisions-mobile.zh-CN.png">
@@ -378,6 +386,8 @@ python3 board.py --project demo serve --open --lang zh
 
 ### 接入 AI 助手
 
+想让 AI 代办，直接复制页首的[安装或更新提示词](#一句话安装或更新)。以下是手动安装步骤。
+
 解压任一包，在包含 `SKILL.md` 的 `handoffdeck` 目录里运行下面这条命令，或请有本地执行权限的助手代为运行。
 
 ```sh
@@ -484,6 +494,8 @@ python3 board.py --project "$project" --expect-instance "$instance" update "$id"
 接力板默认从 `~/.agents/skills/archify` 和 `~/.codex/skills/archify` 中选取符合条件的最高稳定版。可将 `HANDOFFDECK_ARCHIFY` 设为可信安装目录的绝对路径来指定版本，设为空字符串则关闭交互流程图生成。
 
 ## 检查更新
+
+更新接力板时，直接把[页首同一句话](#一句话安装或更新)发给 AI，无需填写版本号。
 
 项目总览和单个项目的每一页底部都显示接力板和 Archify 的本机版本。工作台打开时和在前台运行期间会自动查询[接力板官方发布页](https://github.com/bingomu/handoffdeck/releases/latest)和 [Archify 稳定版清单](https://archify.si/skill-updates/archify/stable.json)，清单不可用时查询 [Archify 官方发布页](https://github.com/tt-a1i/archify/releases/latest)。请求不附带项目资料、凭据或本机版本号。自动检查共用 `versions.sqlite3` 缓存，每项间隔 24 小时。断网等原因导致查询失败时，页底显示「未能确认最新版本」。
 
