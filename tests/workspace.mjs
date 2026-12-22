@@ -2474,10 +2474,14 @@ test('Business tools save across reloads without changing the ledger or dispatch
     const event=page.waitForResponse(r=>r.url().endsWith('/api/tools')&&!!r.request().postDataJSON().item);
     await form.locator('[type=submit]').click();
     const saved=await event;
-    assert.equal(saved.status(),200,tool+' '+await saved.text());
-    const next=page.waitForResponse(r=>r.url().endsWith('/api/tools'));
+    // Chrome can discard the previous document's response body on reload.
+    const body=await saved.text();
+    assert.equal(saved.status(),200,tool+' '+body);
+    const expected=JSON.parse(body);
+    const next=page.waitForResponse(r=>r.url().endsWith('/api/tools') &&
+      r.request().postDataJSON()?.tool===tool && !r.request().postDataJSON()?.item);
     await page.reload();
-    assert.deepEqual(await (await next).json(),await saved.json(),tool);
+    assert.deepEqual(await (await next).json(),expected,tool);
   }
   const latest=await read();
   assert.deepEqual(latest.journey,initial.journey);
