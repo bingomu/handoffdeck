@@ -1,0 +1,156 @@
+/* Growth tools share the project's warm controls and stay within their own pane. */
+.gr-tools {
+  container-type:inline-size;
+  min-width:0;
+  color:var(--ink);
+  font-size:15px;
+  overflow-wrap:anywhere;
+}
+.gr-tools :is(h3,p), .gr-dialog :is(h3,p) {margin:0;line-height:1.55}
+.gr-tools h3, .gr-dialog h3 {font-size:18px;font-weight:680;color:var(--ink)}
+.gr-tools p, .gr-dialog p {color:var(--muted);white-space:pre-wrap}
+.gr-row {display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.gr-row > :first-child {margin-right:auto}
+.gr-row > :is(p,h3) {flex:1 1 190px;min-width:0}
+.gr-tools button, .gr-dialog button {
+  font:inherit;font-size:14px;font-weight:600;line-height:1.3;
+  padding:8px 14px;min-height:38px;border:1px solid var(--line);
+  background:var(--night-raised, #fffdf9);color:var(--night-rust, #7a401e);border-radius:10px;cursor:pointer;
+}
+:is(.gr-tools,.gr-dialog) button:hover:not(:disabled) {background:var(--night-wash, #ffebd5);border-color:var(--night-strong-edge, #d08c53);color:var(--night-rust, #79330f)}
+:is(.gr-tools,.gr-dialog) button.gr-add {color:white;background:#ab421a;border-color:#ab421a}
+:is(.gr-tools,.gr-dialog) button.gr-add:hover:not(:disabled) {background:#8c310f;color:white;border-color:#8c310f}
+.gr-card, .gr-calendar {
+  border:1px solid var(--line);border-radius:18px;background:var(--night-surface, #fffefa);
+  padding:24px;box-shadow:var(--depth);min-width:0;
+}
+.gr-card {margin-top:16px}
+.gr-card > .gr-row {margin-bottom:16px}
+.gr-flow {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.gr-step {
+  position:relative;border-radius:12px;padding:18px;min-width:0;
+  background:var(--night-honey, #fff2d9);color:var(--night-rust, #89521b);
+}
+.gr-step:nth-child(2) {background:var(--night-wash, #ffe6d8);color:var(--night-rust, #913610)}
+.gr-step:nth-child(3) {background:var(--night-wash, #f7e8e4);color:var(--night-red, #8c3831)}
+.gr-step:nth-child(4) {background:var(--night-olive, #eff1d8);color:var(--night-leaf, #586122)}
+.gr-step span {font-size:13px;font-weight:650}
+.gr-step p {color:var(--ink);margin-top:9px;font-size:16px}
+.gr-step b {display:block;margin-top:12px;font-size:15px}
+.gr-step::after {
+  content:'→';position:absolute;font-size:21px;font-weight:530;color:var(--night-muted, #ab6836);
+  top:50%;left:calc(100% + 12px);transform:translate(-50%,-50%);line-height:1;
+}
+.gr-flow:not(.gr-loop) .gr-step:last-child::after {display:none}
+.gr-loop {
+  grid-template-columns:1fr 1fr;
+  grid-template-areas:'a b' 'c c' 'd e';
+  gap:0 52px;
+}
+.gr-loop .gr-step:nth-child(3) {grid-area:e}
+.gr-loop .gr-step:nth-child(4) {grid-area:d}
+.gr-loop .gr-step::after {left:calc(100% + 26px);font-size:28px}
+.gr-loop .gr-step:nth-child(2)::after {content:'↓';left:50%;top:calc(100% + 24px)}
+.gr-loop .gr-step:nth-child(3)::after {content:'←';left:-26px}
+.gr-loop .gr-step:nth-child(4)::after {content:'↑';left:50%;top:-24px}
+.gr-center {
+  grid-area:c;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:13px;color:var(--muted);min-height:48px;
+}
+.gr-center b, .gr-score strong {font-size:23px;line-height:1.25;color:var(--night-rust, #9e3c14)}
+.gr-score {
+  display:grid;grid-template-columns:auto 1fr auto;gap:10px 24px;align-items:center;
+  margin-top:22px;font-size:14px;color:var(--night-muted, #754d30);
+}
+.gr-band {position:relative;background:var(--night-wash, #f4e7d7);border-radius:6px;height:9px;margin:5px 0 8px}
+.gr-band i {display:block;height:100%;background:#ce612d;border-radius:6px}
+.gr-band b {position:absolute;top:-4px;height:17px;border-left:2px solid #69672b}
+.gr-source, .gr-hint, .gr-legend {font-size:13px;color:var(--night-muted, #78573c);margin-top:10px}
+.gr-next {padding-top:14px;margin-top:14px;border-top:1px dashed var(--night-edge, #e3c9ac);white-space:pre-wrap}
+.gr-next b {color:var(--night-rust, #9b3c15);margin-right:8px}
+
+.gr-calendar {display:grid;grid-template-columns:minmax(310px,4fr) minmax(0,5fr);gap:32px}
+.gr-calendar > div {min-width:0}
+.gr-calendar > div:first-child > .gr-row h3 {flex-basis:125px}
+.gr-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;margin:16px 0}
+.gr-grid > span {padding:4px 0;color:var(--muted);font-size:13px}
+.gr-grid button {
+  display:grid;align-content:center;gap:6px;justify-items:center;
+  border-color:transparent;background:var(--night-honey, #fcf6ea);color:var(--night-ink, #57311c);
+  min-width:0;padding:7px 0;min-height:46px;
+}
+.gr-grid button[aria-current] {border-color:#b1451a}
+.gr-grid button[aria-pressed='true'], .gr-grid button[aria-pressed='true']:hover:not(:disabled) {
+  background:var(--night-peach, #ffddba);color:var(--night-rust, #762b0e);border-color:#ae3d11;
+}
+.gr-grid button span {display:flex;gap:2px;height:6px}
+.gr-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:#986c48;vertical-align:middle}
+.gr-dot.gr-ready {background:#cc571b}
+.gr-dot.gr-published {background:#647421}
+.gr-legend {display:flex;gap:8px 15px;flex-wrap:wrap}
+.gr-tools .gr-hint {margin-top:8px}
+.gr-tools .gr-empty {padding-block:24px}
+.gr-post {border-top:1px solid var(--line);margin-top:16px;padding-top:16px;font-size:14px}
+.gr-post .gr-row {font-size:13px;color:var(--night-muted, #81552f)}
+.gr-post h3 {font-size:16px;margin:6px 0}
+.gr-post p+p {margin-top:5px}
+.gr-post .gr-next {padding:9px 12px;background:var(--night-olive, #eff1db);border:0;border-radius:8px;color:var(--night-leaf, #565627)}
+
+dialog.gr-dialog {
+  width:min(650px,calc(100vw - 32px));max-width:calc(100vw - 32px);
+  max-height:calc(100dvh - 36px);padding:0;scroll-padding-block:12px 85px;
+  border:1px solid var(--line);border-radius:18px;color:var(--ink);background:var(--night-surface, #fffdf9);
+}
+.gr-dialog form {padding:24px 24px 0;display:grid;gap:13px;min-width:0}
+.gr-dialog p {font-size:14px}
+.gr-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.gr-full {grid-column:1/-1}
+.gr-fields label {display:grid;align-content:start;gap:5px;min-width:0;font-size:14px;font-weight:600}
+.gr-fields :is(input,textarea,select) {
+  margin:0;width:100%;min-width:0;min-height:40px;padding:9px 14px;
+  font:inherit;font-weight:400;line-height:1.4;color:var(--ink);
+  border:1px solid var(--night-strong-edge, #dac4ac);background:var(--night-inset, white);border-radius:9px;resize:vertical;
+}
+.gr-month {font:inherit;font-weight:650;color:var(--ink);padding:9px 14px;border-radius:9px;border:1px solid var(--line);max-width:100%}
+.gr-month:hover {border-color:#ba6c38}
+.gr-fields select, .gr-month {
+  appearance:none;cursor:pointer;padding-right:44px;
+  background:var(--night-inset, white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2L8 8L14 2' fill='none' stroke='%23814A27' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
+}
+.gr-fields :is(input,textarea,select):hover {border-color:#ba6c38}
+.gr-actions {position:sticky;bottom:0;padding:12px 0 18px;background:var(--night-surface, #fffdf9);border-top:1px solid var(--line)}
+.gr-error {overflow-wrap:anywhere;margin-bottom:8px}
+.gr-error:empty {display:none}
+.gr-dialog [data-trash], .gr-error {color:var(--night-red, #9a281d)}
+.gr-dialog .gr-row {justify-content:flex-end}
+.gr-dialog [data-exit] {margin-right:0}
+@container (max-width:760px) {
+  .gr-calendar {grid-template-columns:minmax(0,1fr);gap:22px}
+  .gr-flow:not(.gr-loop) {grid-template-columns:1fr}
+  .gr-flow:not(.gr-loop) .gr-step::after {content:'↓';left:50%;top:calc(100% + 12px)}
+  .gr-score {grid-template-columns:1fr auto}
+  .gr-score > :nth-child(2) {grid-column:1/-1;grid-row:2}
+}
+@container (max-width:520px) {
+  .gr-card, .gr-calendar {padding:18px}
+  .gr-calendar .gr-row {gap:6px}
+  .gr-calendar .gr-row button {padding-inline:10px}
+  .gr-loop {column-gap:24px}
+  .gr-loop .gr-step::after {left:calc(100% + 12px);font-size:21px}
+  .gr-loop .gr-step:nth-child(3)::after {left:-12px}
+  .gr-loop .gr-step:nth-child(2)::after {top:calc(100% + 36px);left:78%}
+  .gr-loop .gr-step:nth-child(4)::after {top:-36px;left:22%}
+  .gr-center {flex-direction:column;gap:1px;min-height:72px;font-size:12px}
+  .gr-step {padding:13px}
+  .gr-step p {font-size:14px}
+  .gr-grid {gap:3px}
+  .gr-grid .gr-dot {width:5px;height:5px}
+  .gr-post .gr-row > b {flex:1 1 84px}
+}
+@media (max-width:540px) {
+  .gr-fields {grid-template-columns:minmax(0,1fr)}
+  .gr-dialog form {padding:18px 18px 0}
+  .gr-dialog .gr-row {gap:6px}
+  .gr-dialog .gr-row button {padding-inline:10px}
+  .gr-fields :is(input,textarea,select) {font-size:16px}
+}

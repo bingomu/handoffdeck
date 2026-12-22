@@ -1,0 +1,306 @@
+#ledger,
+#periodDialog {
+  min-width: 0;
+  background: var(--night-surface, white);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  --ledger-accent: var(--brand, #c44820);
+  --ledger-soft: var(--night-subtle, #fcf9f5);
+}
+#ledger {
+  container: ledger / inline-size;
+  padding: 24px;
+  scroll-margin-block: 16px;
+  font-size: 14px;
+}
+#ledger h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+#ledger h3 {
+  font-size: 15px;
+  font-weight: 650;
+}
+.ledger-line,
+#ledger button:not(.ledger-columns),
+#periodForm .ledger-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ledger-line {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#ledger .ledger-primary,
+#periodForm .ledger-primary {
+  min-height: 42px;
+  border: 1px solid var(--ledger-accent);
+  background: var(--ledger-accent);
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  padding-inline: 14px;
+  justify-content: center;
+}
+.ledger-date {
+  margin-top: 12px;
+  color: var(--muted);
+}
+.ledger-date strong {
+  font-weight: 550;
+}
+.ledger-date button {
+  color: var(--ledger-accent);
+  background: transparent;
+  font-size: 13px;
+  padding: 8px 10px;
+  border: none;
+  min-height: 38px;
+}
+#ledger .ledger-columns[aria-pressed='true'] {
+  background: var(--ledger-soft);
+  color: var(--ledger-accent);
+}
+.ledger-empty,
+.ledger-note,
+.ledger-line span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ledger-empty {
+  font-size: 14px;
+  margin-top: 12px;
+  max-width: 68ch;
+}
+.ledger-note {
+  margin-top: 10px;
+}
+.ledger-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin: 12px 0 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+#ledger dl {
+  margin: 14px 0 0;
+}
+#ledger dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.ledger-user {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+  align-items: baseline;
+  gap: 6px;
+}
+.ledger-user + .ledger-user {
+  margin-top: 12px;
+}
+.ledger-user dd + dd {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.ledger-bar {
+  grid-column: 1/-1;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--night-wash, #f8efe2);
+}
+.ledger-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ledger-accent);
+}
+.ledger-user:first-child i {
+  background: var(--night-peach, #f0bb8d);
+}
+.ledger-user:nth-child(3) i {
+  background: #6e7736;
+}
+.ledger-cash > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 10px;
+}
+#ledger .ledger-cash dd {
+  margin-left: auto;
+}
+.ledger-total {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.ledger-positive {
+  color: var(--night-leaf, #4d5426);
+}
+.ledger-negative {
+  color: var(--night-rust, #963b12);
+}
+.ledger-source {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  padding: 12px 14px;
+  background: var(--ledger-soft);
+  border-radius: 10px;
+}
+.ledger-source b {
+  margin-right: 12px;
+}
+.ledger-history {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.ledger-history summary {
+  cursor: pointer;
+  padding-top: 16px;
+  color: var(--ledger-accent);
+  font-weight: 600;
+}
+.ledger-history[open] summary {
+  padding-bottom: 14px;
+}
+#ledger .ledger-columns {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  grid-template-columns: 1.9fr 0.8fr 0.8fr 0.95fr 1.1fr 1.1fr;
+  width: 100%;
+  text-align: end;
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  border: 0;
+  border-radius: 8px;
+}
+div.ledger-columns,
+.ledger-columns small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.ledger-columns span:first-child {
+  text-align: left;
+}
+.ledger-columns small {
+  display: none;
+}
+@container ledger (max-width: 710px) {
+  #ledger div.ledger-columns {
+    display: none;
+  }
+  #ledger button.ledger-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    text-align: left;
+    border-top: 1px solid var(--line);
+  }
+  .ledger-columns span:first-child {
+    grid-column: 1/-1;
+    font-weight: 650;
+  }
+  .ledger-columns small {
+    display: block;
+    font-size: 12px;
+  }
+}
+@container ledger (max-width: 575px) {
+  .ledger-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+#periodDialog {
+  width: min(750px, calc(100% - 32px));
+  max-height: calc(100dvh - 36px);
+}
+#periodForm fieldset {
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+#periodForm legend {
+  font-size: 15px;
+  font-weight: 650;
+  margin-bottom: 10px;
+  padding: 0;
+}
+.ledger-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.ledger-dates {
+  margin-top: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ledger-fields .field {
+  margin: 0;
+}
+#periodForm input,
+#periodForm textarea {
+  border-color: var(--night-edge, #ead7c7);
+  font-size: 14px;
+  min-height: 42px;
+  padding-inline: 14px;
+}
+#periodForm textarea {
+  min-height: 64px;
+}
+#periodForm [name='currency'] {
+  text-transform: uppercase;
+}
+#periodPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-top: 16px;
+  font-size: 13px;
+  background: var(--ledger-soft);
+  padding: 14px;
+  border-radius: 10px;
+}
+#periodPreview span {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+#periodPreview strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 16px;
+}
+@media (max-width: 660px) {
+  #ledger,
+  #periodForm {
+    padding: 18px;
+  }
+  .ledger-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ledger-dates label:last-of-type {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 430px) {
+  .ledger-dates {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #ledger .ledger-primary {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,393 @@
+.pulse-panel {
+  --edge: 24px;
+  min-width: 0;
+  padding: var(--edge);
+  border-radius: 20px;
+  border: 1px solid var(--night-edge, #edd5b5);
+  background: linear-gradient(115deg, var(--night-honey, #fff5e5), var(--night-wash, #ffeed5));
+  box-shadow: var(--depth);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.pulse-panel h2 {
+  font-size: 19px;
+  line-height: 1.45;
+  margin: 0;
+}
+.pulse-panel p {
+  margin: 5px 0 0;
+  color: var(--night-muted, #795338);
+}
+.pulse-intro,
+.pulse-review summary,
+.pulse-review strong,
+.pulse-source,
+.pulse-source a,
+.pulse-heading,
+.pulse-metrics,
+.pulse-bars,
+.pulse-range {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pulse-intro,
+.pulse-heading,
+.pulse-range {
+  justify-content: space-between;
+}
+.pulse-panel [data-pulse-run] {
+  flex: none;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.pulse-panel [data-pulse-run] svg {
+  width: 21px;
+  height: 21px;
+}
+.pulse-panel .pulse-status:not(:empty) {
+  margin-top: 12px;
+  color: var(--night-rust, #a83d17);
+}
+.pulse-review {
+  margin: 17px 0 -6px;
+  border-top: 1px solid var(--night-strong-edge, #dfc6a78a);
+  padding-top: 10px;
+}
+.pulse-review summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 38px;
+  gap: 5px clamp(12px, 3cqi, 32px);
+  flex-wrap: wrap;
+  color: var(--night-muted, #774f37);
+}
+.pulse-review summary::-webkit-details-marker {
+  display: none;
+}
+.pulse-review summary b {
+  font-size: 17px;
+  margin-left: 4px;
+  color: var(--ink);
+}
+.pulse-review summary .pulse-auth,
+.pulse-review summary .pulse-auth b {
+  color: var(--night-rust, #a23212);
+  font-weight: 650;
+}
+.pulse-chart .pulse-note {
+  font-size: 13px;
+  margin-top: 8px;
+}
+.pulse-review summary strong {
+  margin-left: auto;
+  gap: 5px;
+  color: var(--accent);
+}
+.pulse-review[open] summary svg {
+  transform: rotate(180deg);
+}
+.pulse-review p {
+  margin: 8px 0;
+}
+.pulse-source {
+  min-height: 60px;
+  border-top: 1px solid var(--night-strong-edge, #dfc6a78a);
+  padding-block: 10px;
+}
+.pulse-source div:first-child {
+  flex: 1;
+}
+.pulse-source small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+.pulse-source a {
+  min-height: 38px;
+  gap: 4px;
+  padding: 7px 12px;
+  border: 1px solid var(--night-strong-edge, #e9c5a4);
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--night-rust, #a03a12);
+  background: var(--night-subtle, #fffaf1);
+}
+.pulse-source a:hover {
+  background: var(--night-raised, white);
+  border-color: var(--night-strong-edge, #cf8545);
+}
+.pulse-source a svg {
+  width: 15px;
+  height: 15px;
+}
+[data-pulse-state='synced'] {
+  color: var(--night-leaf, #626a1c);
+}
+[data-pulse-state='auth'],
+[data-pulse-state='error'] {
+  color: var(--night-rust, #a23212);
+}
+.pulse-charts {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 12px;
+}
+.pulse-chart {
+  min-width: 0;
+  background: var(--night-surface, #fffefa);
+  border: 1px solid var(--night-edge, #efdcc4);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.pulse-heading {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pulse-heading b {
+  font-size: 16px;
+}
+.pulse-heading span {
+  color: var(--muted);
+}
+.pulse-heading select {
+  max-width: 100%;
+  min-height: 38px;
+  appearance: none;
+  background: var(--night-inset, #fffaf1)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23964018' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E")
+    right 14px center / 16px no-repeat;
+  padding: 7px 44px 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.pulse-metrics {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 12px 0;
+}
+.pulse-panel .pulse-metrics button {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 6px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  min-height: 38px;
+}
+.pulse-metrics b {
+  margin-left: 3px;
+  font-size: 16px;
+  color: var(--ink);
+}
+.pulse-panel .pulse-metrics [aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--night-rust, #943917);
+}
+.pulse-metrics [aria-pressed='true'] b {
+  color: inherit;
+}
+.pulse-chart output {
+  color: var(--night-copy, #754628);
+  font-size: 13px;
+}
+.pulse-bars {
+  height: 64px;
+  gap: 2px;
+  margin: 8px 0 4px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(transparent 49%, var(--night-honey, #f8eedf) 49% 51%, transparent 51%);
+}
+.pulse-panel .pulse-bars > * {
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+}
+.pulse-bars button i {
+  display: block;
+  background: #ed9958;
+  width: min(72%, 38px);
+  height: max(3px, var(--height));
+  border-radius: 5px 5px 0 0;
+}
+.pulse-bars button:is([aria-pressed='true'], :hover, :focus-visible) i {
+  background: var(--brand);
+}
+.pulse-range {
+  font-size: 12px;
+  color: var(--muted);
+}
+@container data-space (max-width: 600px) {
+  .pulse-panel {
+    --edge: 18px;
+    font-size: 13px;
+  }
+  .pulse-intro {
+    display: grid;
+    gap: 14px;
+  }
+  .pulse-panel h2 {
+    font-size: 17px;
+  }
+  .pulse-review {
+    margin-top: 14px;
+  }
+  .pulse-review summary {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .pulse-review summary span {
+    display: grid;
+    justify-items: start;
+  }
+  .pulse-review summary b {
+    margin-left: 0;
+  }
+  .pulse-source {
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .pulse-source div:first-child {
+    flex: 1 1 100%;
+  }
+  .pulse-source a {
+    margin-left: auto;
+  }
+  .pulse-chart {
+    padding: 14px;
+  }
+  .pulse-charts {
+    margin-inline: -6px;
+  }
+  .pulse-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .pulse-metrics button:only-child {
+    grid-column: 1/-1;
+  }
+  .pulse-metrics button:not(:only-child) b {
+    display: block;
+    margin-left: 0;
+  }
+}
+@container data-space (max-width: 420px) {
+  .pulse-review summary strong {
+    width: 100%;
+    justify-content: center;
+    padding: 5px 0;
+  }
+}
+
+.play-sources {
+  margin: 20px 0 0;
+  border-block-start: 1px solid var(--night-edge, #e9cda9);
+  padding-top: 16px;
+}
+.play-header,
+.play-choice,
+.play-plan {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+.play-header h3 {
+  font-size: 16px;
+  margin: 0;
+}
+.play-header > span {
+  color: var(--night-leaf, #706013);
+  font-weight: 650;
+}
+.play-sources p {
+  margin: 5px 0 12px;
+}
+.play-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(286px, 100%), 1fr));
+  gap: 10px;
+}
+.play-choice {
+  padding: 14px 16px;
+  border: 1px solid var(--night-edge, #edd7bd);
+  border-radius: 14px;
+  background: var(--night-surface, #fffdfa);
+  justify-content: space-between;
+}
+.play-choice div {
+  flex: 1 1 130px;
+}
+.play-choice small,
+.play-choice span {
+  font-size: 12px;
+  color: var(--night-muted, #795338);
+}
+.play-choice span {
+  display: block;
+  margin-top: 2px;
+}
+.play-choice button {
+  padding: 8px 14px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--night-wash, #ffeedb);
+  color: var(--night-rust, #96370d);
+  border: 1px solid var(--night-edge, #f7d0a8);
+  border-radius: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.play-choice button:hover {
+  background: var(--night-peach, #ffdfbf);
+}
+.play-choice button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  stroke: none;
+}
+.play-cloud {
+  margin-top: 7px;
+  color: var(--night-muted, #795338);
+  font-size: 13px;
+}
+.play-cloud a {
+  color: var(--night-rust, #a63a13);
+}
+.play-cloud summary {
+  cursor: pointer;
+  padding: 7px 0;
+}
+.play-plan {
+  margin: 12px 0;
+}
+@container data-space (max-width:480px) {
+  .pulse-review summary strong {
+    width: 100%;
+    justify-content: center;
+  }
+  .play-choice {
+    gap: 8px;
+  }
+  .play-choice button {
+    min-height: 44px;
+  }
+}

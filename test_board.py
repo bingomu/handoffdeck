@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 SCRIPT = str(Path(__file__).with_name("board.py").resolve())
 
 
-class HandoffDeckTest(unittest.TestCase):
+class BoardFixture(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -53,6 +53,8 @@ class HandoffDeckTest(unittest.TestCase):
             self.assertEqual(response.status, status, content)
             return json.loads(content)
 
+
+class HandoffDeckTest(BoardFixture):
     def test_browser_cli_handoff_and_restart(self):
         info = self.run_cli("init")
         self.run_cli("init", "--demo", expect=1)

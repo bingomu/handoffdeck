@@ -1,0 +1,213 @@
+dialog:has(#ingestForm) {
+  width: min(650px, calc(100% - 32px));
+}
+#ingestForm {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#ingestForm p {
+  margin: 6px 0 0;
+  line-height: 1.6;
+  color: var(--night-muted, #795638);
+  font-size: 13px;
+}
+#ingestForm .formerror {
+  color: var(--night-rust, #a03819);
+}
+#ingestForm .dialoghead {
+  gap: 12px;
+  align-items: start;
+  margin: 0 0 16px;
+}
+#ingestForm .dialoghead p {
+  margin-top: 2px;
+}
+#ingestForm .iconbtn {
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+#ingestForm .ingest-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--night-wash, #f9f1e6);
+  border-radius: 12px;
+  padding: 4px;
+}
+#ingestForm .ingest-modes button {
+  padding: 8px 3px;
+  min-height: 36px;
+  border: 0;
+  background: none;
+  font-weight: 550;
+}
+#ingestForm .ingest-modes button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--night-raised, white);
+  box-shadow: var(--depth);
+}
+#ingestForm summary {
+  color: var(--accent);
+}
+#ingestForm .ingest-pane {
+  margin-block: 14px 18px;
+}
+#ingestForm .ingest-pane button {
+  min-height: 38px;
+  padding-inline: 12px;
+  color: var(--accent);
+  font-weight: 550;
+  font-size: 13px;
+}
+#ingestForm .ingest-pane > button {
+  margin-top: 8px;
+}
+#ingestForm .ingest-source {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px;
+  color: var(--muted);
+  background: var(--night-subtle, #fffbf2);
+  border: 1px dashed var(--night-strong-edge, #e8caa5);
+  border-radius: 12px;
+  font-size: 13px;
+}
+#ingestForm [data-ingest-template] {
+  margin-inline-start: auto;
+  background: transparent;
+  border: 0;
+}
+#ingestForm details {
+  margin-top: 12px;
+}
+#ingestForm summary {
+  cursor: pointer;
+}
+#ingestForm code {
+  display: block;
+  margin: 6px 0 14px;
+  line-height: 1.55;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--paper);
+}
+#ingestForm .field {
+  display: block;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 550;
+}
+#ingestForm textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--night-edge, #e3d1bf);
+  padding: 11px 14px;
+  margin-top: 8px;
+  border-radius: 10px;
+  line-height: 1.55;
+  resize: vertical;
+  white-space: pre-wrap;
+}
+#ingestForm .ingest-review {
+  max-height: 45dvh;
+  overflow: auto;
+  margin: 12px 0;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+#ingestForm .ingest-review:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+#ingestForm .ingest-review section {
+  padding: 15px;
+  background: var(--night-subtle, #fffbf2);
+}
+#ingestForm .ingest-review section + section {
+  border-top: 1px solid var(--line);
+}
+#ingestForm .ingest-review h3 {
+  font-size: 15px;
+  margin: 0;
+  line-height: 1.55;
+}
+#ingestForm dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+#ingestForm dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+#ingestForm dd {
+  font-weight: 600;
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+#ingestForm .actions {
+  flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+  #ingestForm {
+    padding: 18px;
+  }
+  #ingestForm dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #ingestForm .ingest-source {
+    padding: 10px;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #ingestForm .ingest-source span {
+    width: 100%;
+    text-align: center;
+    order: -1;
+  }
+  #ingestForm .ingest-modes button {
+    font-size: 13px;
+  }
+  #ingestForm [data-ingest-template] {
+    padding-inline: 2px;
+  }
+}
+#ingestForm .ingest-mapping > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+#ingestForm .ingest-mapping label {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#ingestForm .ingest-mapping .select-shell {
+  width: 100%;
+  color: var(--ink);
+}
+#ingestForm .ingest-mapping select {
+  width: 100%;
+  padding: 8px 44px 8px 14px;
+  font-size: 13px;
+  min-height: 38px;
+}
+#ingestForm .ingest-mapping select:invalid {
+  color: var(--night-rust, #a03819);
+  border-color: #bf673d;
+}
+
+#ingestForm .actions button:not(.primary) {
+  color: var(--accent);
+  border-color: var(--night-edge, #e3d1bf);
+  background: var(--night-raised, #fffbf2);
+}

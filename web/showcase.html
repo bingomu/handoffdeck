@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN" data-theme-preview>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>模拟项目 · HandoffDeck</title>
+  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#fcf7ed">
+  <script src="./theme.js"></script>
+  <link rel="stylesheet" href="./economics.css">
+  <link rel="stylesheet" href="./hub.visual.css">
+  <link rel="stylesheet" href="./mind.css">
+  <link rel="stylesheet" href="./interaction.css">
+  <link rel="stylesheet" href="./showcase.css">
+  <script type="module" src="./showcase.js"></script>
+  <link rel="stylesheet" href="./canvas.css">
+  <link rel="stylesheet" href="./targets.css">
+  <link rel="stylesheet" href="./tools.css">
+  <link rel="stylesheet" href="./growth.css">
+  <link rel="stylesheet" href="./strategy.css">
+  <link rel="stylesheet" href="./viability.css">
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs><symbol id="handoff-mark" viewBox="0 0 24 24">
+          <path d="M4 15V6a2 2 0 0 1 2-2h9m-4 4 4-4-4-3M20 9v9a2 2 0 0 1-2 2H9m4-4-4 4 4 3" />
+          <circle cx="4" cy="19" r="2" />
+          <circle cx="20" cy="5" r="2" />
+        </symbol>
+<symbol id="channel-notes" viewBox="0 0 20 20">
+          <path d="M3 2.5h14v10l-5 5H3zM12 17.5v-5h5M6 7h8M6 10h4"/>
+        </symbol>
+<symbol id="pencil" viewBox="0 0 24 24"><path d="m16 4 4 4-12 12H4v-4zM14 6l4 4"/></symbol>
+<symbol id="channel-map" viewBox="0 0 20 20">
+          <path d="M4.75 6.75v6.5m0 0c0-5 10.5-.7 10.5-6.5" />
+          <circle cx="4.75" cy="4.25" r="2.5" />
+          <circle cx="4.75" cy="15.75" r="2.5" />
+          <circle cx="15.25" cy="4.25" r="2.5" fill="currentColor" fill-opacity=".22" />
+        </symbol>
+<symbol id="channel-workflow" viewBox="0 0 20 20">
+          <path d="m5.75 1.5 4.25 4-4.25 4-4.25-4Z" fill="currentColor" fill-opacity=".22" />
+          <path d="M10 5.5h3.75a1.5 1.5 0 0 1 1.5 1.5v4m-2.75-2.5 2.75 2.75L18 8.5" />
+          <rect x="1.75" y="13" width="8" height="5" rx="1.25" />
+          <path d="M9.75 15.5h4a1.5 1.5 0 0 0 1.5-1.5v-3" />
+        </symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol></defs>
+  </svg>
+  <header>
+    <a id="home" href="/"><svg aria-hidden="true"><use href="#handoff-mark"/></svg>HandoffDeck<span id="brandCn" hidden>接力板</span></a>
+    <strong id="badge"></strong><small id="notice"></small>
+    <a id="language" lang="en" hreflang="en">EN</a><button id="demoTheme" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg></button>
+    <button id="reset"></button>
+  </header>
+  <dialog id="themeDialog" aria-labelledby="themeLabel">
+    <form method="dialog"><button aria-label="Close" autofocus><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+  </dialog>
+  <main>
+    <div class="case">
+      <svg width="66" height="66" viewBox="0 0 66 66" aria-hidden="true">
+        <rect width="66" height="66" rx="16" fill="#fcdbac"/>
+        <g transform="rotate(-8 33 33)" stroke="#69380f" stroke-width="1.7" stroke-linejoin="round">
+          <rect x="12" y="11" width="39" height="45" rx="4" fill="#d75928"/>
+          <rect x="15" y="9" width="38" height="44" rx="4" fill="#fff8e3"/>
+          <path d="M21 9v44M12 19h6m-6 8h6m-6 8h6m-6 8h6"/>
+          <circle cx="42" cy="21" r="5" fill="#f98638"/>
+          <path d="m25 40 8-16 6 13 4-7 6 10z" fill="#adb76b"/>
+          <path d="M26 46h22"/>
+        </g>
+      </svg>
+      <div><h1></h1><p id="description"></p></div>
+    </div>
+    <nav></nav>
+    <p id="guide" aria-live="polite"></p>
+    <section id="sampleAnalytics" hidden></section>
+    <section id="samplePlan" hidden><div id="todayFocus"></div><div id="map"></div><ol id="tasks"></ol></section>
+    <section id="decisionLab" hidden></section>
+    <section id="homeView" hidden></section>
+    <section id="noteWall" hidden></section>
+    <section id="sampleCanvas" hidden></section>
+    <section id="sampleDiagram" hidden></section>
+    <div class="controls"><a id="next"></a></div>
+  </main>
+  <dialog id="reader" aria-labelledby="modalTitle"><form method="dialog">
+    <div><h2 id="modalTitle"></h2><button id="close">×</button></div>
+    <p></p>
+  </form></dialog>
+  <span id="toast" role="status"></span>
+  <footer></footer>
+</body>
+</html>

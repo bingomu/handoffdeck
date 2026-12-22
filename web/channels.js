@@ -129,9 +129,9 @@ export function renderTimeline(items, { html, states, query, limit }) {
   }
 }
 
-// Derive the two views from project tasks. No code or private project documents are read.
+// Task lists supplement the source map without mapping responsibilities to code.
 export function renderStructure(view, items, { html, modules, roadmap, states }) {
-  const panel = document.querySelector('#diagramView');
+  const panel = document.querySelector('#diagramTasks');
   const flow = view === 'workflow';
   const open = new Set(Array.from(panel.querySelectorAll('details[open]'), (d) => d.dataset.group));
   const nodes = flow
@@ -156,15 +156,15 @@ export function renderStructure(view, items, { html, modules, roadmap, states })
   const known = nodes.filter(([key]) => Boolean(key));
   const rest = flow ? section(nodes[nodes.length - 1]) : '';
   const body = known.map(section).join('');
-  const title = flow
-    ? tr('按任务阶段查看交付流程，展开节点可编辑待办。', 'Expand a stage to review and edit its tasks.')
-    : tr('按项目模块查看任务结构，展开节点可编辑待办。', 'Expand a module to review and edit its tasks.');
-  const tree = flow
-    ? ''
-    : `<div class="diagram-root">${html(document.querySelector('#projectName').textContent)}</div>`;
-  const content = body
-    ? tree + '<ol class="diagram-nodes ' + (flow ? 'flow' : 'architecture') + '">' + body + '</ol>'
-    : '';
+  if (!flow) {
+    panel.innerHTML = items.length ? `<details data-group="module-tasks" ${open.has('module-tasks') ? 'open' : ''}>
+      <summary class="node-intro">${tr('按职责查看待办', 'Tasks by responsibility')} · ${items.length}</summary>
+      <ul class="diagram-nodes unclassified">${body}</ul>
+    </details>` : '';
+    return;
+  }
+  const title = tr('按任务阶段查看交付流程，展开节点可编辑待办。', 'Expand a stage to review and edit its tasks.');
+  const content = body ? '<ol class="diagram-nodes flow">' + body + '</ol>' : '';
   panel.innerHTML = items.length
     ? `
     <p class="node-intro">${title}</p>${content}

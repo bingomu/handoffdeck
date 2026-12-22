@@ -1,0 +1,336 @@
+/* Shared navigation for the project and the manager. */
+#tabs .nav-label {
+  display: contents;
+}
+#sidebarToggle,
+#openSettings,
+#shellSettings header button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--night-muted, #885331);
+  border-radius: 10px;
+}
+#openSettings svg {
+  width: 20px;
+  height: 20px;
+}
+#sidebarToggle {
+  background: var(--night-subtle, #fffaf1);
+  color: var(--night-rust, #a44921);
+  border: 1px solid var(--night-strong-edge, #e8c39e);
+  box-shadow: 0 2px 5px var(--night-shadow, #9a43141a);
+  border-radius: 999px;
+  z-index: 7;
+}
+#sidebarToggle svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.3;
+}
+#sidebarToggle[aria-expanded='false'] svg {
+  transform: rotate(180deg);
+}
+.mast #openSettings span {
+  display: none;
+}
+
+@media (min-width: 801px) {
+  #sidebarToggle {
+    position: fixed;
+    top: calc(var(--header) + 30px);
+    left: var(--nav-width);
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+  }
+  #sidebar {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  #sidebar .shell-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--night-strong-edge, #ddab77) transparent;
+    padding: 20px 13px 12px;
+    min-height: 0;
+  }
+  #sidebar #openSettings {
+    width: auto;
+    margin: 0 13px 12px;
+    border-top: 1px solid var(--night-rule, #ae6d3933);
+    border-radius: 0 0 10px 10px;
+    min-height: 52px;
+    padding-inline: 14px;
+    justify-content: flex-start;
+    gap: 11px;
+    color: var(--night-copy, #6b3c22);
+    font-weight: 550;
+    font-size: 15px;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  #sidebar .shell-scroll {
+    padding-inline: 10px;
+  }
+  #sidebar #openSettings {
+    margin-inline: 10px;
+    padding-inline: 10px;
+    gap: 9px;
+  }
+}
+@media (min-width: 801px) and (max-height: 808px) {
+  #sidebar .viewbar {
+    gap: 3px;
+  }
+  #sidebar .viewbar button {
+    min-height: 40px;
+    padding-block: 7px;
+  }
+  #sidebar .viewbar button:is([data-view='board'], [data-view='gantt']) {
+    margin-top: 15px;
+  }
+  #sidebar .viewbar button:is([data-view='board'], [data-view='gantt'])::before {
+    top: -10px;
+  }
+}
+@media (max-width: 800px) {
+  .hub-rail {
+    padding-bottom: 10px;
+  }
+  #sidebarToggle {
+    display: flex;
+    position: relative;
+    width: 48px;
+    height: 28px;
+    margin: -14px auto -5px;
+  }
+  #sidebarToggle svg {
+    transform: rotate(90deg);
+  }
+  #sidebarToggle[aria-expanded='false'] svg {
+    transform: rotate(-90deg);
+  }
+  .hub-app.sidebar-closed .mast {
+    padding-bottom: 18px;
+  }
+  .mast {
+    gap: 7px;
+  }
+  .mast #openSettings {
+    margin-left: -3px;
+  }
+  #sidebar .viewbar button {
+    transition: none;
+  }
+  #sidebar .viewbar svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (max-width: 424px) {
+  .project-app .mast #language {
+    display: none;
+  }
+  .hub-app .mast #brandCn {
+    display: none;
+  }
+  .mast {
+    gap: 4px;
+  }
+}
+@media (max-width: 354px) {
+  .mast #openSettings {
+    width: 32px;
+  }
+  .mast .brand {
+    font-size: 14px;
+    gap: 5px;
+  }
+}
+
+#shellSettings {
+  width: min(430px, calc(100% - 32px));
+  padding: 20px 24px 12px;
+}
+#shellSettings > * {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#shellSettings h2 {
+  margin: 0;
+  font-size: 21px;
+}
+#shellSettings header {
+  margin: 0 -5px 10px 0;
+}
+#shellSettings > :is(label, div) {
+  border-top: 1px solid var(--line);
+  min-height: 66px;
+  padding: 10px 0;
+  font-weight: 550;
+  font-size: 15px;
+}
+#shellSettings div button {
+  min-height: 40px;
+  color: var(--accent);
+  background: var(--night-raised, #fffaf3);
+  padding: 6px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+#shellSettings label,
+#settingsLayout {
+  cursor: pointer;
+}
+#settingsLayout {
+  appearance: none;
+  margin: 0;
+  padding: 3px;
+  width: 42px;
+  height: 24px;
+  background: #917662;
+  border-radius: 24px;
+}
+#settingsLayout::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+}
+#settingsLayout:checked {
+  background: var(--brand);
+}
+#settingsLayout:checked::before {
+  transform: translateX(18px);
+}
+@media (max-width: 550px) {
+  #shellSettings {
+    padding: 16px 18px 8px;
+  }
+  #shellSettings > :is(label, div),
+  #shellSettings div button {
+    font-size: 14px;
+  }
+}
+
+/* Group labels are headings, never destinations. */
+#sidebar .nav-group {
+  display:flex; align-items:center; gap:10px;
+  grid-column:1/-1; flex-basis:100%; margin:10px 12px 1px;
+  font-size:12px; font-weight:650; line-height:1.6; letter-spacing:.05em; color:var(--night-muted, #86532d);
+}
+#sidebar .nav-group:first-child {margin-top:0}
+#sidebar .nav-group::after {content:""; height:1px; flex:1; background:#b665342f}
+#sidebar #tabs::before, #sidebar #tabs [data-tab]::before,
+#sidebar #channelNav .viewbar [data-view]::before {display:none}
+#sidebar #tabs [data-tab], #sidebar #channelNav .viewbar [data-view] {margin-top:0}
+@media(min-width:801px) {
+  #sidebar #channelNav > summary {display:none}
+  #sidebar #channelNav .viewbar {gap:2px}
+  #sidebar #channelNav .viewbar button {min-height:38px;padding-block:7px}
+
+  /* One width drives the logo, rail, divider, header and content gutter. */
+  .sidebar-closed {
+    --nav-width: 76px;
+  }
+  .sidebar-closed #sidebarToggle {
+    width: 28px;
+    height: 28px;
+  }
+  .sidebar-closed .mast .brand {
+    padding: 0;
+    justify-content: center;
+  }
+  .sidebar-closed .mast :is(.brand-name, #brandCn),
+  .sidebar-closed #groupsPanel,
+  .sidebar-closed .collection h2 {
+    display: none;
+  }
+  .sidebar-closed .collection .group-picker {
+    display: inline-grid;
+  }
+  .sidebar-closed #sidebar .shell-scroll {
+    padding: 12px 0;
+  }
+  .sidebar-closed #sidebar :is(#tabs, .viewbar) {
+    justify-items: center;
+    gap: 3px;
+  }
+  .sidebar-closed #sidebar .nav-group {
+    width: 28px;
+    margin: 7px 0;
+    gap: 0;
+    font-size: 0;
+  }
+  .sidebar-closed #sidebar .nav-group:first-child {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .sidebar-closed #sidebar :is(#tabs, .viewbar) button {
+    justify-content: center;
+    padding: 0;
+    width: 42px;
+    min-height: 42px;
+    border-radius: 12px;
+  }
+  .sidebar-closed #sidebar #channelNav .viewbar button {
+    min-height: clamp(34px, calc((100dvh - 246px) / 14), 42px);
+  }
+  .sidebar-closed #sidebar :is(#tabs, .viewbar) svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sidebar-closed #sidebar #openSettings {
+    justify-content: center;
+    margin: 0 auto 10px;
+    padding: 0;
+    width: 44px;
+    min-height: 48px;
+  }
+  /* Keep the localized label as the accessible name and display it outside
+     the scroll pane, aligned to the icon that has hover or keyboard focus. */
+  .sidebar-closed #sidebar .nav-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: fixed;
+    top: var(--label-y, 0px);
+    transform: translateY(-50%);
+    left: calc(var(--nav-width) + 21px);
+    padding: 7px 12px;
+    border: 1px solid var(--night-strong-edge, #ebc99d);
+    border-radius: 10px;
+    background: var(--night-raised, #fffdf8);
+    color: var(--ink);
+    box-shadow: var(--depth);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 20px;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .sidebar-closed #sidebar .show-label .nav-label {
+    opacity: 1;
+  }
+}
+@media(max-width:800px){
+  #sidebar .nav-group {margin:4px 6px 0}
+  #sidebar #tabs {display:flex;flex-wrap:wrap;gap:4px}
+  #sidebar #tabs button {width:auto;flex:0 1 auto;padding:7px 10px;min-height:38px;line-height:1.45}
+}

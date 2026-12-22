@@ -1,0 +1,245 @@
+/* Shared interaction states for the hub and project board. Keep status colors
+   on the data itself. A selected control must retain its ink and fill on hover. */
+:root {
+  --ui-hover: #ffe4c9;
+  --ui-press: #ffd8b5;
+  --ui-row: #fff7eb;
+  --ui-edge: #d28a54;
+  --ui-text: #86330f;
+  --ui-focus: #9b3410;
+  --ui-strong-hover: #962f0c;
+  --ui-strong-press: #862909;
+  --ui-selected: #ffe1c0;
+  --ui-selected-hover: #ffd3ab;
+  --ui-selected-ink: #78300f;
+  --ui-danger: #932724;
+}
+
+a[href] {
+  text-decoration: none;
+}
+
+/* Use the same pointer across the hit area, including the text next to a
+   native control. Keep the text caret in editors and the grab cursor on drag surfaces. */
+:where(button, select, summary, a[href], [role='link'], [role='button'],
+    input:is([type='checkbox'], [type='radio'], [type='date'], [type='color'],
+      [type='range'], [type='file'], [type='button'], [type='submit'], [type='reset']),
+    label[for], label:has(:is(input:not([type='hidden']), select, textarea):enabled)) {
+  cursor: pointer;
+}
+input:enabled::file-selector-button {
+  cursor: pointer;
+}
+input:enabled::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+}
+input:enabled::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+input[type='number']:enabled::-webkit-inner-spin-button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--night-peach, #ffd39e);
+  color: var(--night-ink, #502812);
+}
+:where(a, button, summary, input, select, textarea, label) {
+  -webkit-tap-highlight-color: #d5571826;
+}
+:where(input, textarea)::placeholder {
+  color: var(--night-muted, #795940);
+  opacity: 1;
+}
+:is(button, summary, a[href], select, textarea, input, [tabindex='0']):focus-visible,
+:is(.search, .tag-input):focus-within {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+:is(.search, .tag-input) input:focus-visible {
+  outline: 0;
+}
+@media (min-width: 801px) {
+  .mast .brand:focus-visible {
+    outline-offset: -4px;
+  }
+}
+:is(button, input, select, textarea):disabled,
+:is(button, a, input, select, [role])[aria-disabled='true'],
+label:has(:disabled):not(:has(:enabled)) {
+  cursor: not-allowed;
+}
+button:disabled {
+  opacity: 0.65;
+  transition: none;
+  box-shadow: none;
+}
+:is(button.primary, .ledger-primary, #todayFocus [data-backlog-link]):disabled {
+  color: var(--night-muted, #755741);
+  background: var(--night-subtle, #f0e5d9);
+  border-color: var(--night-edge, #e3d1bf);
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* Non-navigational selections use a light fill and a persistent inner edge.
+   Keep the original stage dots and the colors of the individual chart series. */
+:is(.analytics-filters, .matrix-filters, .launch-filters, .insight-controls,
+    .portfolio-mode, .income-filters, .dev-modes, .profile-sections, .value-sort,
+    .people-bar, .path-bar, .pulse-metrics, #ingestForm .ingest-modes) button[aria-pressed='true'],
+#ledger .ledger-columns[aria-pressed='true'],
+.quad-zoom[aria-pressed='true'] {
+  background-color: var(--ui-selected);
+  color: var(--ui-selected-ink);
+  box-shadow: inset 0 0 0 1px var(--ui-edge);
+  font-weight: 650;
+}
+.launch-filters button[aria-pressed='true'] span {
+  color: inherit;
+}
+.deck-filters button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+/* Reserve the bottom edge for the active tab, even on pointer hover. */
+.states:not(#tabs) button,
+#overviewModes button {
+  --ui-hover-edge: transparent;
+}
+.states button[aria-pressed='true'] {
+  color: var(--ui-text);
+  background-color: var(--ui-row);
+  border-radius: 7px 7px 0 0;
+}
+
+@media (hover: hover), (any-hover: hover) {
+  /* The sidebar is already peach, so light it from within. */
+  #sidebar :is(#tabs, .viewbar, #groupsPanel) button:enabled:not([aria-pressed='true']):hover,
+  #sidebar #openSettings:enabled:hover,
+  #sidebar #channelNav > summary:hover {
+    background: var(--night-raised, #fffaf1);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px #e6ae7e;
+  }
+  #sidebar :is(#tabs, .viewbar) button:not([aria-pressed='true']):hover svg {
+    color: var(--night-rust, var(--brand));
+  }
+  #sidebar :is(#tabs, .viewbar, #groupsPanel) button[aria-pressed='true']:enabled:hover {
+    background: var(--ui-strong-hover);
+    color: white;
+  }
+
+  /* Secondary actions, disclosures and switches. Do not wash out a chart or a swatch. */
+  :is(button, summary, #language, .pulse-source a, [role='button'], [role='link']):not(
+      :disabled, [aria-disabled='true'], [aria-busy='true'], [aria-pressed='true'],
+      .primary, .ledger-primary, [data-time='pause'], .version-notice button, [data-swatch],
+      .quad-bubble, .pulse-bars button, .cv-cell, .focus-check, .note-body, .note-tags button,
+      :where([data-theme="dark"] :is(.roi-dot, .st-point, .g-bar, .mind-limb button[aria-expanded=true])),
+      .remove, [data-remove], [data-remove-tag], [data-dev-cancel], :where(#sidebar *)):hover {
+    background-color: var(--ui-hover);
+    border-color: var(--ui-hover-edge, var(--ui-edge));
+    color: var(--ui-text);
+  }
+  :is(button.primary, .ledger-primary, #todayFocus .focus-tools [data-time='pause'],
+      #todayFocus .focus-check[aria-pressed='false'], #versions .version-notice button):enabled:hover {
+    color: white;
+    background-color: var(--ui-strong-hover);
+    border-color: var(--night-rust, var(--ui-strong-hover));
+  }
+  #todayFocus .focus-check[aria-pressed='true']:enabled:hover {
+    background: #4c561a;
+    border-color: #4c561a;
+    color: white;
+  }
+  /* A selected tab, chart point or diagram branch still responds to hover.
+     Retain its selected fill and any existing series or progress ring. */
+  :is(button[aria-pressed='true'], .mind-limb button[aria-expanded='true']):enabled:hover:not(
+      :active, :focus-visible, [aria-disabled='true'], [aria-busy='true'], [data-swatch],
+      .focus-check, #sidebar *, .states button, #overviewModes button) {
+    --ui-selected: var(--ui-selected-hover);
+    outline: 2px solid var(--ui-focus);
+    outline-offset: -2px;
+  }
+  :is(.states:not(#tabs), #overviewModes) button[aria-pressed='true']:enabled:hover {
+    background-color: var(--ui-selected-hover);
+    color: var(--ui-selected-ink);
+  }
+  :is(.remove, [data-remove], [data-remove-tag], #todayFocus [data-dev-cancel]):enabled:hover {
+    color: var(--ui-danger);
+    background-color: var(--night-wash, #ffe4dd);
+  }
+  a[href]:not(#language, .pulse-source a, [aria-disabled='true']):hover {
+    color: var(--ui-text);
+    background-color: var(--ui-hover);
+  }
+  footer a:hover {
+    box-shadow: 0 0 0 4px var(--ui-hover);
+    border-radius: 4px;
+  }
+  label:is([for], :has(:enabled)):not(:has(:disabled)):hover {
+    color: var(--night-rust, var(--ui-text));
+  }
+  label:has(:is([type='checkbox'], [type='radio']):enabled):not(:where(.ballot label)):hover,
+  .backlog-task label[for]:hover {
+    background-color: var(--ui-hover);
+    border-radius: 6px;
+  }
+  label:has(input:checked:enabled):hover {
+    --ui-selected: var(--ui-selected-hover);
+  }
+  :is(.filterbox, .note-options) label:has(input[type='checkbox']:enabled):hover {
+    box-shadow: 0 0 0 4px var(--ui-hover);
+  }
+  :is(.search, .tag-input):not(:has(:disabled)):hover,
+  :is(select, textarea, input:not([type='checkbox'], [type='radio'], [type='color'],
+      .search input, .tag-input input)):enabled:hover,
+  label:hover :is(select, input[type='date']):enabled {
+    box-shadow: inset 0 0 0 2px var(--ui-edge);
+  }
+  :is(.search, .tag-input):has(input:hover):not(:focus-within) {
+    background-color: var(--ui-row);
+    color: var(--ui-text);
+  }
+  :is(input[type='checkbox'], input[type='radio']):enabled:not(:focus-visible):hover,
+  label:hover :is(input[type='checkbox'], input[type='radio']):enabled:not(:focus-visible) {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-edge) 55%, transparent);
+  }
+  :is(.backlog-row, .dev-choice, .row, .queue-row, .unsched-row):has(:enabled):not(:has(input:checked)):hover {
+    background: var(--ui-row);
+  }
+  #homeView .paper.north :is(.plain, .north-create):enabled:hover {
+    color: var(--ui-text);
+    background: var(--night-raised, #fffaf1);
+    box-shadow: inset 0 0 0 1px var(--ui-edge);
+  }
+  .note-card .note-body:hover {
+    background-color: var(--night-sheen, #ffffff75);
+  }
+}
+
+/* Press feedback also works when the device does not provide a hover state. */
+:is(button, summary, a[href], select, input[type='radio'], input[type='checkbox']):not(:disabled,
+    [aria-disabled='true'], [data-swatch], .quad-bubble, .pulse-bars button, .cv-cell):active {
+  filter: var(--active-filter, brightness(.91));
+}
+:is(button.primary, .ledger-primary, #todayFocus .focus-tools [data-time='pause'],
+    #versions .version-notice button):enabled:active {
+  background-color: var(--ui-strong-press);
+  border-color: var(--ui-strong-press);
+  filter: none;
+}
+:is(input, textarea):enabled:not([type='radio'], [type='checkbox'], [type='color']):is(:active, :focus-visible) {
+  caret-color: var(--ui-focus);
+}
+:is(input, textarea):enabled:not([type='radio'], [type='checkbox'], [type='color']):active,
+#ingestForm .ingest-review:active {
+  box-shadow: inset 0 0 0 1px var(--ui-focus);
+}
+@media (forced-colors: active) {
+  button[aria-pressed='true'], .backlog-row:has(input:checked) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}

@@ -1,6 +1,7 @@
 """Launcher integration tests use only ephemeral projects and loopback ports."""
 import http.client
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -25,7 +26,8 @@ class LauncherTest(unittest.TestCase):
 
     def run_cli(self, project, *args, expect=0):
         proc = subprocess.run([*LAUNCH, "--project", str(project), *args], cwd=self.cwd,
-                              capture_output=True, timeout=12)
+                              capture_output=True, timeout=12,
+                              env=dict(os.environ, HANDOFFDECK_HOME=str(self.cwd / "index")))
         self.assertEqual(proc.returncode, expect, proc.stdout + proc.stderr)
         self.assertNotIn(b"session", proc.stdout + proc.stderr)
         return json.loads(proc.stdout)

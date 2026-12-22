@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffeed3" />
+    <title>项目总览 · HandoffDeck</title>
+    <link rel="icon" href="data:," />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/board.css" />
+    <link rel="stylesheet" href="/updates.css" />
+    <link rel="stylesheet" href="/hub.css" />
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/journey.css" />
+    <link rel="stylesheet" href="/ledger.css" />
+    <link rel="stylesheet" href="/today.css" />
+    <link rel="stylesheet" href="/analytics.css" />
+    <link rel="stylesheet" href="/pulse.css" />
+    <link rel="stylesheet" href="/value.css" />
+    <link rel="stylesheet" href="/plot.css" />
+    <link rel="stylesheet" href="/shell.css" />
+    <link rel="stylesheet" href="/backlog.css" />
+    <link rel="stylesheet" href="/hub.visual.css" />
+    <link rel="stylesheet" href="/interaction.css" />
+    <link rel="stylesheet" href="/history.css" />
+    <script type="module" src="/shell.js"></script>
+    <script type="module" src="/hub.js"></script>
+    <link rel="stylesheet" href="/theme.css" />
+    <link rel="stylesheet" href="/collaboration.css" />
+  </head>
+  <body class="hub-app">
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="handoff-mark" viewBox="0 0 24 24">
+          <path d="M4 15V6a2 2 0 0 1 2-2h9m-4 4 4-4-4-3M20 9v9a2 2 0 0 1-2 2H9m4-4-4 4 4 3" />
+          <circle cx="4" cy="19" r="2" />
+          <circle cx="20" cy="5" r="2" />
+        </symbol>
+        <symbol id="search-icon" viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="6" />
+          <path d="m15 15 5 5" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+        <symbol id="pencil" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4" /></symbol>
+        <symbol id="idea-icon" viewBox="0 0 24 24"><path d="M10 21h4m-5-4h6c0-4 4-4 4-9A7 7 0 0 0 5 8c0 5 4 5 4 9zm3-1v-5m-2-1 2 1 2-1"/></symbol>
+        <symbol id="brief" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zM14 3v5h5M9 12h6M9 16h4" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></symbol>
+      </defs>
+    </svg>
+    <header class="mast" id="top">
+      <button type="button" class="brand" id="brandHome">
+        <span class="brandmark" aria-hidden="true"
+          ><svg><use href="#handoff-mark" /></svg></span
+        ><span class="brand-name">HandoffDeck</span> <span id="brandCn">接力板</span>
+      </button>
+      <span class="hub-name"></span>
+      <a id="language" href="?lang=en" lang="en" hreflang="en">English</a>
+    </header>
+    <aside id="sidebar" class="hub-rail">
+      <nav id="tabs" class="states"></nav>
+    </aside>
+    <main>
+      <header class="pagehead">
+        <h1></h1>
+        <button id="backlogActivity" hidden></button>
+        <button id="manager" disabled></button>
+        <button id="newIdea" disabled></button>
+        <button id="connect" class="primary" disabled></button>
+      </header>
+      <div class="hub-tools">
+        <label class="search"
+          ><svg aria-hidden="true"><use href="#search-icon" /></svg><input id="find" type="search"
+        /></label>
+      </div>
+      <p id="error" role="alert"></p>
+      <div id="overviewModes" hidden role="group">
+        <button id="ownerMode" aria-controls="ownerToday"></button>
+        <button id="planMode" aria-controls="todayFocus projects"></button>
+      </div>
+      <section id="ownerToday" hidden aria-live="polite" aria-atomic="true"></section>
+      <section id="creationUpdates" class="hub-updates" hidden aria-labelledby="creationUpdatesTitle"></section>
+      <section id="versionUpdates" class="hub-updates" hidden aria-labelledby="versionUpdatesTitle"></section>
+      <section id="todayFocus" hidden aria-labelledby="focusTitle"></section>
+      <section id="decisionLab" hidden></section>
+      <section id="collaboration" hidden></section>
+      <div id="projects"></div>
+      <footer></footer>
+    </main>
+    <dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+    <div id="notice" role="status"></div>
+  </body>
+</html>

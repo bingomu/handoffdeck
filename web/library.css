@@ -1,0 +1,264 @@
+/* Project version records and local deliverables. */
+.lib, .lib-dialog {
+  --lib-edge: var(--night-edge, #ebdccc);
+  --lib-sub: var(--night-muted, #79563f);
+  --lib-tint: var(--night-wash, #fff6e9);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.lib { max-width: 1260px; min-width: 0; container-type: inline-size }
+.lib :is(h2,h3) { font-size: 19px; line-height: 1.4; letter-spacing: -.02em }
+.lib button { min-height: 38px; padding-inline: 14px; border-radius: 10px }
+.lib button.primary { justify-content: center; min-height: 42px }
+.lib-head, .lib-grid > section, .lib-dialog[open] {
+  border: 1px solid var(--lib-edge);
+  background: var(--night-surface, #fffefa);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: var(--depth);
+  min-width: 0;
+  scroll-margin-top: 85px;
+}
+.lib-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: start;
+  gap: 18px;
+  background: linear-gradient(100deg,var(--night-wash, #ffecd5),var(--night-subtle, #fff8ed));
+}
+.lib-head section { min-width: 0 }
+.lib-head section+section { padding-left: 24px; border-left: 1px solid var(--night-edge, #e8cdb2) }
+.lib-head span { color: var(--lib-sub); font-size: 13px; font-weight: 600 }
+.lib-head h2 { margin: 2px 0; font-size: clamp(20px,2.3vw,27px); color: var(--night-rust, #8e3b17) }
+.lib-head section+section h2 { color: var(--night-copy, #674021) }
+.lib-head p, .lib-head details { color: var(--lib-sub); font-size: 13px }
+.lib summary { cursor: pointer; color: var(--night-rust, #8c3813); border-radius: 5px; width: fit-content }
+.lib-head details p { margin-top: 6px }
+.lib-actions { display: flex; flex-wrap: wrap; align-self: center; gap: 8px }
+.lib-head [data-jump] { display: none }
+.lib-grid { display: grid; grid-template-columns: minmax(290px,.74fr) minmax(0,1.26fr); align-items: start; gap: 18px; margin-top: 18px }
+.lib-warning { margin: 12px 0; color: var(--night-rust, #923e14) }
+.lib-top,.lib-tools,.lib-pager,.lib-count,.lib-submit {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.lib-top { margin-bottom: 14px }
+.lib-tools { margin: 12px 0 }
+.lib-count { font-size: 13px; color: var(--lib-sub); margin-bottom: 8px }
+.lib-count label, .lib-file { display: flex; align-items: center; gap: 8px }
+.lib input[type=checkbox] { width: 18px; height: 18px; margin: 0; flex: none }
+.lib-count label, .lib label.lib-file { cursor: pointer }
+.lib-search { display: flex; align-items: center; gap: 8px; flex: 1 1 172px; min-width: 0;
+  padding: 0 14px; border: 1px solid var(--lib-edge); background: var(--night-surface, white); border-radius: 10px; color: var(--lib-sub) }
+.lib-search:focus-within { outline: 2px solid var(--ui-focus); outline-offset: 2px }
+.lib .lib-search input { min-height: 40px; min-width: 0; flex: 1; border: 0; background: transparent; padding: 0; outline: 0; color: var(--ink) }
+.lib .select-shell { border-radius: 10px }
+.lib .select-shell select { min-height: 42px; font-size: 14px; text-overflow: ellipsis }
+.lib-git, .lib-event small, .lib-filename small { display: block; font-size: 13px; color: var(--lib-sub) }
+.lib-git { margin: -2px 0 12px }
+.lib-events { margin-top: 18px }
+.lib-event { position: relative; padding: 0 0 22px 24px }
+.lib-event:last-child { padding-bottom: 0 }
+.lib-event:before, .lib-event:after { content: ''; position: absolute }
+.lib-event:not(:last-of-type):before { width: 2px; top: 13px; left: 5px; bottom: -12px; background: var(--night-peach, #efd8bd) }
+.lib-event:after { width: 8px; height: 8px; border-radius: 50%; left: 0; top: 6px;
+  border: 2px solid var(--night-rule, #fffefa); background: var(--brand); box-shadow: 0 0 0 1px #d39064 }
+.lib-event.lib-tag:after { background: #bb915c; box-shadow: 0 0 0 1px #d7b989 }
+.lib-event.lib-released:after { background: #72803b; box-shadow: 0 0 0 1px #a4ad76 }
+.lib-event > div { display: flex; align-items: center; gap: 5px 10px; flex-wrap: wrap; line-height: 1.45 }
+.lib-event strong { font-size: 17px }
+.lib-event span { color: var(--night-rust, #9e3b15); background: var(--night-wash, #ffebd8); padding: 2px 8px; border-radius: 6px; font-size: 12px }
+.lib-tag span { color: var(--night-muted, #775129); background: var(--night-honey, #f7eedb) }
+.lib-released span { color: var(--night-leaf, #515d18); background: var(--night-olive, #edf1cc) }
+.lib-event p { white-space: pre-wrap; margin-top: 6px }
+.lib-event button, .lib-file button { font-size: 13px; color: var(--night-rust, #90380f); min-height: 34px; padding-block: 5px }
+.lib-event button { margin-top: 8px }
+.lib-event button[aria-pressed=true], .lib .lib-scope { color: var(--ui-selected-ink); background: var(--ui-selected); border-color: var(--ui-edge) }
+.lib-file { gap: 12px; padding-block: 14px; border-top: 1px solid var(--night-edge, #f1e6d8) }
+.lib-file button { flex: none }
+.lib-type { display: grid; place-items: center; width: 40px; height: 44px; background: var(--night-honey, #faebcf); color: var(--night-gold, #80581d); border-radius: 11px; flex: none }
+.lib-type svg { width: 23px; height: 23px }
+.lib-type[data-kind=package] { background: var(--night-wash, #ffdfc2); color: var(--night-rust, #983e15) }
+.lib-type[data-kind=media], .lib-type[data-kind=design] { background: var(--night-wash, #f9e2d8); color: var(--night-red, #a43f34) }
+.lib-type[data-kind=web] { background: var(--night-olive, #eef0d3); color: var(--night-leaf, #646724) }
+.lib-filename { min-width: 0; flex: 1 }
+.lib-filename b { font-size: 15px }
+.lib-filename small { margin-top: 2px }
+.lib-filename small+small { font-size: 12px }
+.lib-pager { padding-top: 12px; border-top: 1px solid var(--lib-edge); color: var(--lib-sub); font-size: 13px }
+.lib-blank { background: var(--lib-tint); border-radius: 12px; padding: 18px; color: var(--lib-sub) }
+.lib-dialog[open] { width: min(670px,calc(100% - 32px)); max-height: 91dvh; overflow-y: auto; box-shadow: 0 24px 80px var(--night-shadow, #481a0b36) }
+.lib-dialog .lib-top { margin-bottom: 6px }
+.lib-dialog .lib-top button { display: grid; place-items: center; width: 38px; padding: 0 }
+.lib-dialog form>p { color: var(--lib-sub) }
+.lib-form { display: grid; grid-template-columns: 1fr 150px 166px; gap: 12px; margin: 16px 0 12px }
+.lib-form label,.lib-dialog form>label { display: grid; gap: 4px; min-width: 0; font-weight: 600 }
+.lib-form :is(.select-shell,input), .lib-dialog textarea { width: 100%; min-width: 0; font-weight: 400 }
+.lib-form input,.lib-dialog textarea { border-radius: 10px; background: var(--night-inset, white); border: 1px solid var(--lib-edge); min-height: 42px; padding: 8px 14px }
+.lib-dialog textarea { resize: vertical }
+.lib-dialog h3 { font-size: 15px; margin: 16px 0 0 }
+.lib-picker .lib-file { padding: 8px 5px }
+.lib-picker .lib-file:hover { background-color: var(--ui-row) }
+.lib-picker .lib-file:has(input:checked) { background: var(--lib-tint) }
+.lib-submit { position: sticky; bottom: -22px; z-index: 1; background: var(--night-surface, #fffefa);
+  padding: 12px 0 18px; margin: 10px 0 -18px; border-top: 1px solid var(--lib-edge); justify-content: flex-end }
+.lib-submit p { flex: 1 1 170px; color: var(--ui-danger) }
+.lib-submit p:empty { display: none }
+@container (max-width: 780px) {
+  .lib-grid { grid-template-columns: 1fr }
+  .lib-head { grid-template-columns: 1fr 1fr }
+  .lib-actions { grid-column: 1/-1 }
+  .lib-head [data-jump] { display: block }
+}
+@container (max-width: 540px) {
+  .lib-head, .lib-grid > section { padding: 18px }
+  .lib-head { gap: 12px }
+  .lib-head section+section { padding-left: 12px }
+  .lib-actions button.primary { flex: auto }
+  .lib-actions button { padding-inline: 10px }
+  .lib-grid { gap: 14px; margin-top: 14px }
+  .lib-file { gap: 8px }
+  .lib-type { width: 32px; height: 36px }
+  .lib-type svg { width: 19px; height: 19px }
+  .lib-file button,.lib-pager button { padding-inline: 10px }
+}
+@media (max-width: 650px) {
+  .lib-dialog[open] { padding: 18px }
+  .lib-submit { bottom: -18px }
+  .lib-form { grid-template-columns: 1fr 1fr }
+  .lib-form label:first-child { grid-column: 1/-1 }
+  .lib-dialog :is(input,select,textarea) { font-size: 16px }
+}
+@media (max-width: 440px) {
+  .lib-form { grid-template-columns: 1fr }
+  .lib :is(.lib-tools,.lib-top) .select-shell { flex: 1 0 120px }
+  .lib .lib-tools .lib-search { flex-basis: 100% }
+  .lib .lib-tools .select-shell { flex-basis: 100% }
+}
+
+.lib-head.lib-three { grid-template-columns: repeat(3,minmax(0,1fr)) auto }
+.lib .lib-head .lib-index { color: var(--night-rust, #883615); min-height: 32px; padding: 3px 8px; margin: 3px 0 0 -8px; border: 0; box-shadow: none; background: transparent; font-size: 13px }
+.lib .lib-head .lib-index:hover { background: var(--night-peach, #ffdbaf) }
+.lib-dialog .lib-date-hint { margin-bottom: 12px }
+@container (max-width: 950px) {
+  .lib-head.lib-three { grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .lib-three .lib-actions { grid-column: 1/-1 }
+}
+@container (max-width: 570px) {
+  .lib-head.lib-three { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .lib-three section:first-child { grid-column: 1/-1 }
+  .lib-three section:nth-child(2) { border: 0; padding: 0 }
+}
+
+/* Compiled version notes, with the source index one step away. */
+.lib-auto-tools, .lib-updates, .lib-modes, .lib-version-top, .lib-choice, .lib-choice > div+div {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.lib-auto-tools { margin-bottom: 16px }
+.lib-modes { gap: 4px; padding: 4px; background: var(--night-wash, #f6eadb); border-radius: 14px }
+.lib-modes button { font-weight: 620; border: 0; color: var(--night-muted, #705240); background: transparent }
+.lib-modes button[aria-pressed=true] { color: var(--ui-selected-ink); background: var(--night-raised, #fffefa); box-shadow: 0 2px 5px var(--night-shadow, #82401914) }
+.lib-updates { margin-left: auto; color: var(--lib-sub); font-size: 13px }
+.lib-updates details { position: relative }
+.lib-updates summary { padding: 9px 6px }
+.lib-updates details[open] { max-width: 320px }
+.lib-updates p { margin: 0 6px 7px }
+.lib-updates [data-auto-pause] { margin: 3px 6px }
+.lib [data-auto-pending] { color: var(--night-rust, #893609); background: var(--night-honey, #ffebc7); border-color: var(--night-strong-edge, #ecbc78) }
+.lib [data-auto-pending][aria-pressed=true] { background: var(--night-peach, #ffd197); border-color: var(--night-strong-edge, #cc8549); font-weight: 650 }
+.lib-intro { color: var(--lib-sub); margin-bottom: 14px }
+.lib-notes { grid-template-columns: minmax(296px,.62fr) minmax(0,1.38fr); margin-top: 0 }
+.lib-notes.lib-single { grid-template-columns: minmax(0,1fr); max-width: 960px }
+.lib-index-panel .lib-top .select-shell { flex: 0 1 auto }
+.lib-version-list { margin-top: 14px; display: grid; gap: 4px }
+.lib .lib-version-list [data-auto-entry] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 12px;
+  gap: 4px 6px;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.lib .lib-version-list [aria-pressed=true] { background: var(--night-wash, #ffebd3); color: var(--night-rust, #81310c); border-color: var(--night-strong-edge, #eabc93) }
+.lib-version-list strong { font-size: 16px; line-height: 1.3; min-width: 0 }
+.lib-version-list b { font-size: 12px; padding: 2px 6px; border-radius: 5px; color: var(--night-rust, #8d3314); background: var(--night-peach, #ffe0b3) }
+.lib-version-list small { flex: 1 0 100%; color: var(--lib-sub); font-size: 12px }
+.lib-mobile-versions { display: none }
+.lib-no-match { color: var(--lib-sub); margin: 16px 0 0 }
+.lib-version-top { align-items: baseline }
+.lib-version-top h2 { font-size: clamp(21px,2.2vw,30px); color: var(--night-rust, #8a3411) }
+.lib-version-top time { color: var(--lib-sub); font-variant-numeric: tabular-nums }
+.lib-version-top button { margin-left: auto; font-size: 13px; color: var(--ui-text) }
+.lib-sources { color: var(--lib-sub); font-size: 13px; margin: 6px 0 }
+.lib-sources summary { padding: 5px 0 }
+.lib-sources div { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 4px 8px }
+.lib-sources span { padding: 4px 9px; background: var(--lib-tint); border-radius: 6px }
+.lib-log { margin: 14px 0 0 }
+.lib-changes { display: flex; align-items: flex-start; gap: 15px; border-top: 1px solid var(--lib-edge); padding: 17px 0 }
+.lib-changes h3 { border-radius: 7px; background: var(--night-subtle, #f6ede3); color: var(--night-muted, #735443); padding: 4px 9px; font-size: 13px; flex: none }
+.lib-changes [data-change="added"] { color: var(--night-leaf, #566020); background: var(--night-olive, #edf0ce) }
+.lib-changes [data-change="improved"] { color: var(--night-rust, #8a450d); background: var(--night-wash, #ffe9c8) }
+.lib-changes [data-change="fixed"] { color: var(--night-red, #943327); background: var(--night-wash, #ffe3dc) }
+.lib-changes > div { min-width: 0; flex: 1 }
+.lib-changes ul { list-style: none; padding: 0; margin: 0 }
+.lib-changes li { font-size: 15px; line-height: 1.6; padding-top: 2px }
+.lib-changes li+li { margin-top: 10px }
+.lib-changes small { display: block; font-size: 12px; margin-top: 3px; color: var(--lib-sub) }
+.lib-changes details { margin-top: 8px; font-size: 13px }
+.lib-changes details[open] summary { margin-bottom: 8px }
+.lib-linked { border-top: 1px solid var(--lib-edge); padding-top: 18px; scroll-margin-top: 88px }
+.lib-linked h2 { margin-bottom: 10px; font-size: 17px }
+.lib-linked .lib-file:first-child { border: 0 }
+.lib-linked .lib-file:last-child { padding-bottom: 0 }
+.lib-log:has(.lib-blank) { margin-bottom: 18px }
+.lib-review { background: var(--night-honey, #fff2d8); border-radius: 12px; padding: 16px; margin: 12px 0 0 }
+.lib-review h3 { color: var(--night-rust, #773914); font-size: 15px; margin-bottom: 5px }
+.lib-choice { justify-content: space-between; padding-top: 10px }
+.lib-choice + .lib-choice { border-top: 1px solid var(--night-edge, #efd4aa); margin-top: 12px }
+.lib-choice > div:first-child { flex: 1 1 180px; min-width: 0 }
+.lib-choice small { display: block; color: var(--lib-sub); margin-top: 4px }
+.lib-choice > div+div { gap: 6px }
+.lib-choice button { padding-inline: 12px; font-size: 13px }
+.lib-choice button[data-auto-review=accept] { border-color: var(--night-strong-edge, #d49052); color: var(--night-rust, #893709); font-weight: 600 }
+@container (max-width: 780px) {
+  .lib-notes { grid-template-columns: minmax(0,1fr) }
+  .lib-notes .lib-index-panel { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px }
+  .lib-notes .lib-top { grid-column: 2; grid-row: 1; margin: 0 }
+  .lib-notes .lib-top h2, .lib-version-list { display: none }
+  .lib-index-panel .lib-search { grid-row: 1; grid-column: 1 }
+  .lib-mobile-versions:not(:empty) { display: grid; gap: 8px; grid-template-columns: auto minmax(0,1fr) auto; grid-column: 1/-1 }
+  .lib-mobile-versions button { font-size: 22px; line-height: 1; padding: 0 12px }
+  .lib-mobile-versions .select-shell { width: 100% }
+  .lib-no-match { grid-column: 1/-1; margin: 0 }
+}
+@container (max-width: 540px) {
+  .lib-auto-tools { gap: 8px; margin-bottom: 14px }
+  .lib-modes { width: 100%; display: grid; grid-template-columns: 1fr 1fr }
+  .lib-modes button, .lib-updates button, .lib [data-auto-pending] { padding-inline: 8px; font-size: 13px }
+  .lib-updates { gap: 4px; font-size: 12px }
+  .lib-updates summary { padding-inline: 2px }
+  .lib-version-top { gap: 6px 10px }
+  .lib-version-top button { margin-left: 0 }
+  .lib-notes .lib-index-panel { padding: 12px 14px; gap: 8px }
+  .lib-index-panel .select-shell select { font-size: 13px }
+  .lib-notes .lib-top .select-shell { flex: auto; max-width: 120px }
+  .lib-changes { gap: 10px; padding: 14px 0 }
+  .lib-changes h3 { padding: 4px 7px }
+  .lib-review { padding: 14px }
+  .lib-choice button { padding-inline: 10px }
+}
+@container (max-width: 335px) {
+  .lib-notes .lib-top .select-shell { max-width: 108px }
+  .lib-updates { flex: auto; justify-content: space-between }
+  .lib-changes { flex-direction: column }
+}
+.lib-version .lib-brief { line-height: 1.65; margin: 12px 0; overflow-wrap: anywhere; }
+.lib-brief b { color: var(--night-rust, #97431c); font-size: 13px; margin-inline-end: 6px; }

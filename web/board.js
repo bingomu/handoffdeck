@@ -1,3 +1,11 @@
+import {createLibrary} from './library.js';
+import {createArchive} from './archive.js';
+import {createTools} from './tools.js';
+import {businessJourney} from './journey.js';
+import { checkUpdates } from './updates.js';
+import { syncDiagram } from './diagram.js';
+import { html, icon, options, send, visitLocal, entryChannel, creationHistory } from './common.js';
+import { projectWorkspace } from './workspace.js';
 import { tr, isEnglish, localizeBoard, serverError } from './i18n.js';
 import { owners, belongs, ownerChip, renderTimeline, renderStructure } from './channels.js';
 import { tracks, trackBadge, renderRoadmap } from './roadmap.js';
@@ -19,28 +27,10 @@ const priorities = {
 };
 const priorityBadge = (priority) => (isEnglish && priority === '暂缓' ? 'On hold' : priority);
 const taskCount = (n) => tr(`${n} 项`, `${n} ${n === 1 ? 'task' : 'tasks'}`);
-const html = (value = '') =>
-  String(value ?? '').replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-  );
-const icon = (id) => '<svg aria-hidden="true"><use href="#' + id + '"/></svg>';
-const options = (values, chosen) =>
-  Object.entries(values)
-    .map(
-      ([id, label]) =>
-        '<option value="' +
-        html(id) +
-        '" ' +
-        (id === chosen ? 'selected' : '') +
-        '>' +
-        html(label) +
-        '</option>',
-    )
-    .join('');
 const identity = await fetch('/health')
   .then((r) => r.json())
   .catch(() => null);
+let engineVersion, localMapping = false, analyticsProject;
 let session = identity?.session;
 let projectInstance = identity?.instance;
 let handoffLayout = identity?.demo ? 'demo' : 'external';
@@ -53,6 +43,13 @@ try {
 const queryParams = new URLSearchParams(location.search);
 const requestedView = queryParams.get('view');
 const views = {
+  analytics: tr('数据分析', 'Analytics'),
+  creation: tr('创作档案', 'Creation log'),
+  library: tr('版本与交付物', 'Versions & files'),
+  canvas: tr('商业工具', 'Business tools'),
+  journey: tr('商业路径','Business journey'),
+  home: tr('项目首页', 'Home'),
+  notes: tr('笔记', 'Notes'),
   board: tr('全局看板', 'Board'),
   launch: tr('推进顺序', 'Up next'),
   list: tr('模块清单', 'Task list'),
@@ -61,11 +58,7 @@ const views = {
   workflow: tr('项目流程图', 'Workflow'),
   architecture: tr('项目架构图', 'Architecture'),
 };
-let view = Object.hasOwn(views, requestedView)
-  ? requestedView
-  : Object.hasOwn(views, saved.view)
-    ? saved.view
-    : 'board';
+let view = Object.hasOwn(views, requestedView) ? requestedView : 'home';
 const savedFirst = requestedView === 'launch' ? queryParams.get('first') : saved.first;
 let first = ['ai', 'human', 'wait'].includes(savedFirst) ? savedFirst : 'all';
 
@@ -88,10 +81,45 @@ let dragging = null;
 let records = new Map(),
   ready = false,
   edit = null,
+  converting = null,
   createId = '',
   toastTimer,
   lastOpener = null;
 const pending = new Set();
+const workspace = projectWorkspace({
+  records, states, render, openNew, say,
+  write: (url, data, method) => send(url, session, data, method),
+});
+
+const journey=businessJourney({
+  records, states, render, openDetail, say, navigate, instance: () => projectInstance, localAI: () => localMapping,
+  analyticsProject: () => analyticsProject, reload: () => load(),
+  write:(url,data,method)=>send(url,session,data,method)
+});
+const library = createLibrary($('#libraryView'), data => send('/api/library', session, data), say);
+const archive = createArchive($('#archiveView'), (url, data) => send(url, session, data), say);
+const canvas = createTools($('#canvasView'), {
+  request: data => send('/api/tools', session, data),
+  save: data => send('/api/canvas', session, data, 'PATCH'),
+  review: (token, action) => send('/api/canvas/review', session, {token, action, lang:isEnglish?'en':'zh'}),
+  refresh: () => load(),
+  task: (insightTask, insightNote) => openNew(null, {insightTask,insightNote}), say,
+});
+let openingHub = false;
+function syncHubActions() {
+  $('#brandHome').disabled = $('#openHub').disabled = openingHub || !ready || !$('#loadError').hidden;
+}
+
+function navigate(next) {
+  view = next;
+  remember();
+  render();
+  if (narrow.matches) {
+    $('#channelNav').open = false;
+    $('#channelNav summary').focus({ preventScroll: true });
+  }
+  window.scrollTo(0, 0);
+}
 function remember() {
   try {
     localStorage.setItem(
@@ -101,6 +129,9 @@ function remember() {
   } catch {}
   const url = new URL(location.href);
   url.searchParams.set('view', view);
+  if(view!=='canvas')url.searchParams.delete('tool');
+  if(view!=='creation')url.searchParams.delete('new');
+  if(view!=='journey')url.searchParams.delete('step');
   if (view === 'launch' && first !== 'all') url.searchParams.set('first', first);
   else url.searchParams.delete('first');
   const listFilters = { module: selectedModule, status: state, owner: scope, track: trackScope };
@@ -269,10 +300,23 @@ function render() {
   else currentTask.hidden = true;
   $('#launchView').hidden = !launch;
   $('#add').disabled = !ready || !$('#loadError').hidden;
+  $('#addNote').disabled = $('#add').disabled;
+  syncHubActions();
+  $('#add').hidden = ['notes','analytics','canvas','creation','library'].includes(view);
+  $('#addNote').hidden = ['analytics','canvas','creation','library'].includes(view);
+  $('#addNote').classList.toggle('primary', view === 'notes');
+  const personal = ['home','notes','journey','analytics','canvas','creation','library'].includes(view);
+  journey.show(view);
+  archive.show(view === 'creation' && ready);
+  library.show(view === 'library' && ready, projectInstance);
+  canvas.show(view === 'canvas');
+  $('#homeView').hidden = view !== 'home';
+  $('#notesView').hidden = view !== 'notes';
   $('#listView').hidden = view !== 'list';
   $('#overview').hidden = !board || emptyBoard;
   $('#ganttView').hidden = view !== 'gantt';
   $('#diagramView').hidden = !diagram;
+  syncDiagram(diagram ? view : null, project, session, engineVersion);
   $('#roadmapView').hidden = view !== 'map';
   const counts = { all: all.length };
   for (const row of all) counts[row.module] = (counts[row.module] || 0) + 1;
@@ -287,8 +331,8 @@ function render() {
       { '': tr('按模块查看…', 'Browse modules…'), ...countedChoices },
       '',
     );
-  $('#peopleBar').hidden = diagram || launch || emptyBoard;
-  $('.progressline').hidden = diagram || launch || view === 'map' || emptyBoard || scope === 'mine';
+  $('#peopleBar').hidden = personal || diagram || launch || emptyBoard;
+  $('.progressline').hidden = personal || diagram || launch || view === 'map' || emptyBoard || scope === 'mine';
   $('#personScope').value = scope;
   $('#trackScope').value = trackScope;
   $('#humanCount').setAttribute('aria-pressed', String(scope === 'mine'));
@@ -302,7 +346,7 @@ function render() {
   $('.progressline >span').textContent = progressLabel;
   $('#progress').setAttribute('aria-label', progressLabel);
   $('#pageTitle').textContent = views[view];
-  for (const b of document.querySelectorAll('[data-view]'))
+  for (const b of document.querySelectorAll('#channelNav [data-view]'))
     b.setAttribute('aria-pressed', String(b.dataset.view === view));
   if (view !== 'list') $('#items').replaceChildren();
   if (!board) $('#lanes').replaceChildren();
@@ -310,6 +354,11 @@ function render() {
   if (view !== 'gantt') {
     $('#timeline').replaceChildren();
     $('#unscheduled').replaceChildren();
+  }
+  if (['journey','analytics','canvas','creation','library'].includes(view)) return;
+  if (personal) {
+    workspace.show(view, project.sort(compareTasks));
+    return;
   }
   if (launch) {
     renderLaunch($('#launchView'), roadmap, steps, records, { html, states, first });
@@ -410,22 +459,36 @@ async function load(initial = false) {
     if (!res.ok) throw Error();
     const data = await res.json();
     if (data.app !== 'handoffdeck' || !data.session) throw Error();
-    if ((session && session !== data.session) || (projectInstance && projectInstance !== data.instance)) {
+    const expected = queryParams.get('instance');
+    if ((session && session !== data.session) || (projectInstance && projectInstance !== data.instance)
+        || (expected !== null && expected !== data.instance)) {
       $('#loadError').hidden = false;
       $('#loadError').textContent = tr(
         '工作台已重启或切换项目。请从新地址打开对应项目。',
         'The board restarted or switched projects. Reopen your project at its new address.',
       );
-      $('#add').disabled = true;
+      $('#add').disabled = $('#addNote').disabled = true;
+      syncHubActions();
       return;
     }
     session = data.session;
     projectInstance = data.instance;
     handoffLayout = data.handoff_layout || handoffLayout;
 
-    if (!initial && (edit || pending.size || dragging || $('#newItem').open)) return;
+    if (!initial && (edit || pending.size || dragging || $('dialog[open]') || workspace.busy() || library.busy() || journey.busy() || canvas.busy())) return;
+    const engineChanged = engineVersion !== data.archify;
+    engineVersion = data.archify;
+    localMapping = data.local_ai && !data.demo;
+    checkUpdates(session, engineChanged);
+    const pathChanged=journey.sync(data.journey);
+    const pulseChanged = JSON.stringify(analyticsProject?.history) !== JSON.stringify(data.history) || analyticsProject?.kind !== data.kind || JSON.stringify(analyticsProject?.pulse) !== JSON.stringify(data.pulse);
+    analyticsProject = {instance: data.instance, project: data.project, demo: data.demo, available: true, profile: data.profile, kind: data.kind, history: data.history, pulse: data.pulse};
+    archive.sync(data);
+    const canvasChanged = canvas.sync(data);
+    const changed = workspace.sync(data) || canvasChanged || engineChanged || pathChanged || pulseChanged;
     if (
       !initial &&
+      !changed &&
       ready &&
       data.items.length === records.size &&
       data.items.every((r) => r.version <= records.get(r.id)?.version)
@@ -449,13 +512,16 @@ async function load(initial = false) {
     render();
     const id = location.hash.slice(1);
     if (initial && records.has(id)) openDetail(id);
+    else if (initial && view === 'notes' && id) workspace.readNote(id);
+    if(initial && view==='journey' && id==='recordsAnchor')$('#recordsAnchor')?.scrollIntoView();
   } catch {
     if (!ready) {
       $('#progressText').textContent = tr('读取失败', 'Could not load board');
       $('#loadError').hidden = false;
     } else {
       $('#loadError').hidden = false;
-      $('#add').disabled = true;
+      $('#add').disabled = $('#addNote').disabled = true;
+      syncHubActions();
     }
   }
 }
@@ -466,7 +532,7 @@ async function update(row, changes) {
   try {
     const res = await fetch('/api/items/' + encodeURIComponent(row.id), {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json', 'X-HandoffDeck-Session': session },
+      headers: { 'Content-Type': 'application/json', 'X-HandoffDeck-Session': session, 'X-HandoffDeck-Entry': entryChannel('/api/items/edit') },
       body: JSON.stringify({ changes, previous }),
     });
     const result = await res.json();
@@ -596,9 +662,11 @@ function openDetail(id) {
         <label class="field">${tr('计划开始', 'Start date')}<input id="starts" type="date" value="${html(r.starts)}"></label>
         <label class="field">${tr('计划结束', 'End date')}<input id="ends" type="date" value="${html(r.ends)}"></label>
       </div>
+      ${workspace.source(r.id)}
       <label class="field">${tr('备注与反馈', 'Notes')}
         <textarea id="note" maxlength="12000" placeholder="${tr('记下问题、改法或验收结论', 'Add feedback, decisions or verification results')}">${html(r.note)}</textarea>
       </label>
+      <div id="taskCreation"></div>
       <p id="editError" class="formerror" role="status"></p>
       <div class="actions">
         <button type="button" id="handoff">${tr('复制交接语', 'Copy handoff')}</button>
@@ -607,6 +675,8 @@ function openDetail(id) {
       <textarea readonly id="handoffText" aria-label="${tr('交接语', 'Handoff prompt')}" hidden></textarea>
     </form>`;
   $('#handoff').addEventListener('click', copyHandoff);
+  $('#note').value = r.note;
+  creationHistory($('#taskCreation'), id, (url, data) => send(url, session, data));
   showHumanStep();
   $('#detail').showModal();
 }
@@ -634,6 +704,9 @@ async function copyHandoff() {
     root: 'board.py --project .',
     tools: 'tools/handoffdeck/board.py --project .',
     'project-skill': '.agents/skills/handoffdeck/board.py --project .',
+    'project-claude': '.claude/skills/handoffdeck/board.py --project .',
+    'user-skill': '"$HOME/.agents/skills/handoffdeck/board.py" --project .',
+    'user-claude': '"$HOME/.claude/skills/handoffdeck/board.py" --project .',
   };
   const external = !Object.hasOwn(paths, handoffLayout);
   const path = external
@@ -696,14 +769,29 @@ function newOwnerStep() {
   $('#newStepField').hidden = !['human', 'joint'].includes(owner);
   $('#newStep').required = owner === 'joint';
 }
-function openNew() {
+const evidenceField = document.createElement('label');
+evidenceField.className = 'field';
+evidenceField.innerHTML = tr('优化依据', 'Evidence') + '<textarea id="insightEvidence" rows="3" maxlength="12000"></textarea>';
+$('#newError').before(evidenceField);
+function openNew(note = null, insight = null) {
   if (!ready) return;
+  converting = note;
   createId = crypto.randomUUID();
   $('#newForm').reset();
+  evidenceField.hidden = !insight;
+  if (insight) {
+    $('#newName').value = Array.from(insight.insightTask).slice(0,170).join('');
+    $('#insightEvidence').value = insight.insightNote || '';
+  }
+  $('#newTitle').textContent = note ? tr('笔记转为待办', 'Turn note into task') : tr('新待办', 'New task');
+  $('#convertHint').hidden = !note;
+  $('#convertHint').textContent = tr('原笔记会保留，正文会复制到待办备注。两处可以分别编辑。', 'The note stays in your notebook. A copy of its text goes into the task and can be edited separately.');
+  if (note) $('#newName').value = Array.from(note.body.trim().split('\n')[0]).slice(0, 170).join('');
   $('#newModule').innerHTML = options(
     modules,
-    view === 'list' && selectedModule !== 'all' ? selectedModule : 'unassigned',
+    note ? 'product' : view === 'list' && selectedModule !== 'all' ? selectedModule : 'unassigned',
   );
+  if (insight) $('#newModule').value = view === 'canvas' ? 'product' : 'data';
   $('#newOwner').innerHTML = options(owners, 'unassigned');
   $('#newTrack').innerHTML = options(tracks, 'unassigned');
   $('#newStage').innerHTML = options(stageOptions(), '');
@@ -715,9 +803,10 @@ function openNew() {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (b.dataset.insightTask && b.closest('#analyticsView')) return openNew(null, b.dataset);
   if (b.dataset.launchFirst) {
     first = b.dataset.launchFirst;
-    const fromBoard = view === 'board';
+    const fromBoard = view !== 'launch';
     view = 'launch';
     remember();
     render();
@@ -728,15 +817,25 @@ document.addEventListener('click', (e) => {
         ?.focus({ preventScroll: true });
     return;
   }
+  if (b.hasAttribute('data-open-library')) return navigate('library');
   if (b.dataset.view) {
-    view = b.dataset.view;
-    remember();
-    render();
-    if (narrow.matches) {
-      $('#channelNav').open = false;
-      $('#channelNav summary').focus({ preventScroll: true });
-    }
-    window.scrollTo(0, 0);
+    navigate(b.dataset.view);
+    return;
+  }
+  if (b.dataset.sourceNote) {
+    if (dismiss()) workspace.readNote(b.dataset.sourceNote);
+    return;
+  }
+  if (b.id === 'brandHome' || b.id === 'openHub') {
+    if (b.disabled) return;
+    const tab = b.id === 'openHub' && view === 'analytics' ? 'analytics' : 'overview';
+    openingHub = true;
+    syncHubActions();
+    send('/api/hub', session).then(data => visitLocal(data.url, { tab }))
+      .catch(err => say(err.message)).finally(() => {
+        openingHub = false;
+        syncHubActions();
+      });
     return;
   }
   if (b.dataset.mapToggle) {
@@ -821,7 +920,7 @@ document.addEventListener('click', (e) => {
     return;
   }
   if (action === 'close-new') {
-    $('#newItem').close();
+    if (!$('#newForm [type=submit]').disabled) $('#newItem').close();
     return;
   }
   if (action === 'retry') {
@@ -913,13 +1012,17 @@ $('#scheduleSearch').addEventListener('input', () => {
   scheduleLimit = 12;
   render();
 });
+$('#newItem').addEventListener('cancel', e => {
+  if ($('#newForm [type=submit]').disabled) e.preventDefault();
+});
 $('#detail').addEventListener('cancel', (e) => {
   e.preventDefault();
   dismiss();
 });
 document.addEventListener('submit', async (e) => {
-  e.preventDefault();
   const form = e.target;
+  if (!['newForm', 'editForm'].includes(form.id)) return;
+  e.preventDefault();
   const submit = e.submitter || form.querySelector('[type=submit]');
   if (submit.disabled) return;
   submit.disabled = true;
@@ -1014,27 +1117,25 @@ document.addEventListener('submit', async (e) => {
       if (!title) throw Error(tr('请填写事项名称。', 'Enter a task title.'));
       if ($('#newTrack').value !== 'unassigned' && !$('#newStage').value)
         throw Error(tr('请为主干或分支选择所属环节。', 'Choose a stage for the selected track.'));
-      const resp = await fetch('/api/items', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-HandoffDeck-Session': session },
-        body: JSON.stringify({
-          id: 'U-' + createId,
-          title,
-          module: $('#newModule').value,
-          owner: $('#newOwner').value,
-          human_step: $('#newStepField').hidden ? '' : $('#newStep').value.trim(),
-          track: $('#newTrack').value,
-          stage: $('#newStage').value,
-        }),
-      });
-      if (!resp.ok)
-        throw Error(
-          serverError((await resp.json()).error) ||
-            tr('未添加成功，请重试。', 'Could not add task. Try again.'),
-        );
-      const r = await resp.json();
+      const task = {
+        id: 'U-' + createId,
+        title,
+        module: $('#newModule').value,
+        owner: $('#newOwner').value,
+        human_step: $('#newStepField').hidden ? '' : $('#newStep').value.trim(),
+        track: $('#newTrack').value,
+        stage: $('#newStage').value,
+      };
+      if (!evidenceField.hidden) task.note = $('#insightEvidence').value.trim();
+      const r = converting ? await workspace.convert(converting, task) : await send('/api/items', session, task);
       records.set(r.id, r);
       $('#newItem').close();
+      if (converting || ['home','journey','analytics','canvas','creation','library'].includes(view)) {
+        converting = null;
+        render();
+        openDetail(r.id);
+        return;
+      }
       scope = 'all';
       trackScope = 'all';
       if (view === 'board') {
@@ -1064,6 +1165,7 @@ narrow.addEventListener('change', () => {
 window.addEventListener('hashchange', () => {
   const id = location.hash.slice(1);
   if (ready && records.has(id) && edit?.id !== id) openDetail(id);
+  else if (ready && view === 'notes' && id) workspace.readNote(id);
 });
 function refreshWhenIdle() {
   if (
@@ -1072,7 +1174,7 @@ function refreshWhenIdle() {
     edit ||
     dragging ||
     pending.size ||
-    $('#newItem').open ||
+    $('dialog[open]') || workspace.busy() ||
     !$('#loadError').hidden
   )
     return;

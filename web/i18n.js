@@ -5,6 +5,23 @@ export const tr = (zh, en) => isEnglish ? en : zh;
 
 const labels = {
   '示例项目': 'Demo',
+  '所有项目': 'All projects',
+  '项目空间': 'Project space',
+  '商业经营': 'Business',
+  '任务管理': 'Tasks',
+  '项目图解': 'Diagrams',
+  '创作档案': 'Creation log',
+  '版本与交付物': 'Versions & files',
+  '商业工具': 'Business tools',
+  '商业路径': 'Business journey',
+  '数据分析': 'Analytics',
+  '项目首页': 'Home',
+  '笔记': 'Notes',
+  '记笔记': 'New note',
+  '笔记状态': 'Note status',
+  '搜索笔记、标签或待办': 'Search notes, tags or tasks',
+  '按标签筛选': 'Filter by tag',
+  '笔记分类': 'Note category',
   '项目频道': 'Views',
   '全局看板': 'Board',
   '推进顺序': 'Up next',
@@ -64,6 +81,44 @@ const labels = {
 };
 
 const errors = {
+  '此工具已在别处更新，请保留改动并重新打开核对。':'Changed elsewhere. Copy your edits and reopen this tool to check.',
+  '请检查商业工具的记录内容。':'Check the fields for this tool.',
+  '本工具记录过多，请精简后保存。':'Reduce the amount of data for this tool before saving.',
+  '请填写具体贡献和核对结果，移除凭据后确认。':'Describe your work, remove credentials, then confirm.',
+  '关联记录已更新，请核对最新版本。':'The linked record changed. Review its latest version.',
+  '记录已更正，请查看最新版本。':'Already corrected. Review the latest entry.',
+  '清单已更新或确认已过期，请刷新后重新勾选。': 'The backlog changed or your review expired. Refresh and select the tasks again.',
+  '请勾选任务，且不要重复选择。': 'Select one or more distinct tasks.',
+  '请只勾选可安排的本机 AI 任务。': 'Select eligible local AI tasks only.',
+  '请选择同项目的任务。': 'Choose tasks from the same project.',
+  '请先恢复本机项目经理和派工，再重新确认。': 'Restore the local manager and dispatch, then confirm again.',
+  '项目或待办已变化，请核对后重新确认。': 'The project or tasks changed. Review the latest scope and confirm again.',
+  '请限定为本机开发或测试，不要包含凭据、外发、付费或上线操作。': 'Limit work to local coding or testing. Exclude credentials, sending, payments and releases.',
+  '已有同名待办，请核对原任务。': 'A task with this title exists. Check the original task.',
+  '任务已结束，请刷新。': 'This task has ended. Refresh the page.',
+  '请填写里程碑时间和目标，分别不超过 80 和 500 字。': 'Enter a time (80 characters max) and a goal (500 max) for each milestone.',
+  '最多可填写 16 个里程碑。': 'Add up to 16 milestones.',
+  '请核对方案确认状态。': 'Check the plan review status.',
+  '请提交完整的发布与营收资料。': 'Submit the complete release and revenue plan.',
+  '发布资料过长或格式不正确。': 'Check the length and format of the release plan.',
+  '金额请填写非负数，最多 12 位整数、2 位小数。': 'Use nonnegative amounts with up to 12 digits and two decimals.',
+  '填写金额时请选择币种。': 'Choose a currency for the amounts.',
+  '请检查起草选项，补充说明最多 800 字。': 'Check draft options. Add up to 800 characters of context.',
+  '项目资料已更改，请核对后再保存。': 'This profile changed. Review the latest version before saving.',
+  '笔记已更改，请核对后再保存。': 'This note changed. Review the latest version before saving.',
+  '笔记已更改，请核对后再转为待办。': 'Close this dialog and check the updated note before converting it.',
+  '请填写关键结果或指标名称。': 'Enter a name for the metric or key result.',
+  '当前值与目标值请留空或填写数字，单位单独填写。': 'Use numbers or leave values blank. Enter the unit separately.',
+  '最多可填写 20 项目标。': 'Enter up to 20 objectives.',
+  '每项目标最多可填写 20 条关键结果。': 'Enter up to 20 key results per objective.',
+  '目标须为 1 至 400 字。': 'Enter an objective of 1–400 characters.',
+  '每条笔记最多 12 个标签。': 'Each note can have up to 12 tags.',
+  '标签须为 1 至 24 字的单行文字。': 'Use 1–24 characters per tag on a single line.',
+  '笔记颜色须为六位十六进制色值。': 'Choose a six-digit hex color.',
+  '请核对笔记颜色和标签。': 'Check the note color and tags.',
+  '请核对笔记内容、类别和语言。': 'Check the note text, category and language.',
+  '请核对笔记内容和语言。': 'Check the note text and language.',
+  '笔记内容须为 1 至 12000 字。': 'Write a note of 1–12,000 characters.',
   '标题须为 1 至 170 字。': 'Use a title between 1 and 170 characters.',
   '备注最多 12000 字，下一步最多 400 字。': 'Limit notes to 12,000 characters and the next step to 400.',
   '共同办理需要写明人的下一步。': 'Add your next step for this shared task.',
@@ -125,7 +180,8 @@ if (isEnglish) {
       if (Object.hasOwn(labels, source)) el.setAttribute(attr, labels[source]);
     }
   }
-  document.querySelector('#trackScope option[value="all"]').textContent = 'All tracks';
+  const allTracks = document.querySelector('#trackScope option[value="all"]');
+  if (allTracks) allTracks.textContent = 'All tracks';
   toggle.lang = toggle.hreflang = 'zh-CN';
   toggle.textContent = '中文';
 }

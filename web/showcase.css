@@ -1,0 +1,118 @@
+/* Stand-alone demo shell. The charts, layout of the map, and whiteboard
+   controls below it come from the same stylesheets as the project and hub. */
+:root {
+  --white:#fffefa;
+  --ink:#422c1d;
+  --muted:#765d49;
+  --line:#e8d8c3;
+  --accent:#a64420;
+  --brand:#ae4218;
+  --tint:#ffecd6;
+  --forest:#666f32;
+  --depth:0 5px 18px #a1572010;
+  font:15px/1.5 'PingFang SC','Hiragino Sans GB',system-ui,sans-serif;
+  background:var(--night-honey, #fcf7ed);
+  color:var(--ink);
+}
+* {box-sizing:border-box}
+body {margin:0}
+[hidden] {display:none!important}
+h1,h2,h3,p {margin:0}
+p {color:var(--muted)}
+h1 {font-size:clamp(23px,2.3vw,31px);line-height:1.25;margin-bottom:5px}
+h2 {font-size:20px}
+h3 {font-size:16px;margin-bottom:10px}
+header,main,footer {margin:auto;width:min(1120px,calc(100% - 64px))}
+header,footer,.case,.controls,#reader form>div,.section-title,.insight-next {display:flex;align-items:center;gap:14px}
+header {flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--line);gap:9px 14px}
+#home {display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:750;color:var(--ink)}
+#home svg {color:var(--night-rust, var(--brand))}
+#badge {color:var(--night-rust, #843010);background:var(--night-peach, #ffe0bb);padding:5px 12px;border-radius:8px;font-size:14px}
+#notice {color:var(--muted);font-size:13px}
+#language {margin-left:auto;font-size:13px;padding-block:10px}
+.case {padding:26px 0 20px}
+.case svg {flex:none}
+#sampleAnalytics {container:data-space / inline-size}
+main>section {min-width:0}
+nav {display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:12px}
+a {font-weight:600;color:var(--accent)}
+button,nav a,#next,input,select {
+  display:inline-flex;justify-content:center;align-items:center;gap:5px;
+  border-radius:10px;border:1px solid var(--night-strong-edge, #dfc7ac);
+  font:inherit;color:inherit;background:var(--white);
+  padding:8px 14px;min-height:40px;font-size:14px;line-height:1.48;
+}
+button,nav a,#next,select {cursor:pointer}
+button svg:not(.project-art),.select-shell svg,#home svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#home svg {width:25px;height:25px}
+nav a,.plain {background:none;border-color:transparent;color:var(--night-copy, #794420)}
+a:hover,#home:hover,.plain:hover {color:var(--ui-text)}
+button:enabled:hover,nav a:hover {background:var(--ui-hover);border-color:var(--ui-edge);color:var(--ui-text)}
+button:active,nav a:active {background:var(--ui-press)}
+nav a[aria-current],#next,.primary {background:var(--night-primary, var(--accent));color:white;border-color:var(--accent)}
+nav a[aria-current]:hover,#next:hover,.primary:enabled:hover {background:var(--ui-strong-hover);color:white}
+#guide {display:flex;align-items:baseline;gap:10px;margin:18px 0;color:var(--night-muted, #735236);font-size:14px}
+#guide::before {content:'';width:8px;height:8px;border-radius:50%;background:#c16c28;flex:none}
+.insight-next {justify-content:space-between;flex-wrap:wrap;padding:18px 24px;background:var(--night-olive, #f2efd9);border-radius:16px;margin-block:16px;color:var(--night-leaf, #555521)}
+#tasks {list-style:none;padding:0;display:grid;gap:6px}
+#tasks button {width:100%;text-align:left;justify-content:space-between;gap:4px 20px;flex-wrap:wrap}
+#tasks span {color:var(--muted);font-size:13px}
+#tasks [aria-pressed=true] {border-color:var(--ui-edge);background:var(--ui-hover)}
+.lab-body>p,.roi-wrap p {margin-top:8px}
+.roi-wrap aside {gap:10px}
+.plan-row small {display:block;margin-top:4px}
+@media(min-width:1101px) {
+  #decisionLab .roi-row {grid-template-columns:1fr .8fr 1.2fr}
+}
+/* The tour is read-only. Omit links to production editing, dispatch, and
+   filters without a fictional counterpart. Use the tour’s own navigation. */
+[data-eco-record],[data-insight-task],.lab-tabs,.roi-edit,[data-profile],#noteWall [data-convert],
+#noteWall [data-note],#decisionLab [data-setting=metric] {display:none!important}
+.wall-lines {fill:none;stroke-linejoin:round}
+#noteWall article .wall-foot {display:none}
+#noteWall article {grid-template-rows:auto 1fr}
+#noteWall .wall-body span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.wall-tools .select-shell {position:relative}
+.wall-tools select {appearance:none;width:100%;padding-right:44px}
+.wall-tools .select-shell svg {position:absolute;right:14px;top:50%;pointer-events:none;transform:translateY(-50%)}
+#homeView {background:var(--white);padding:24px;border-radius:18px;border:1px solid var(--line)}
+.section-title {justify-content:space-between;flex-wrap:wrap}
+.section-title h3 {margin:0}
+dialog {width:min(440px,calc(100vw - 36px));border:1px solid var(--line);padding:24px;color:var(--ink);background:var(--white);border-radius:18px}
+dialog::backdrop {background:var(--night-overlay, #51260355)}
+dialog input {min-width:0;max-width:100%}
+#reader form>div {justify-content:space-between;margin-bottom:16px}
+#close {font-size:23px;width:40px;height:40px;line-height:1;padding:0}
+#reader p {font-size:17px;color:var(--ink)}
+#toast:not(:empty) {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:12px;background:#6d351a;color:white;z-index:2}
+#sampleDiagram iframe {display:block;border:1px solid var(--line);border-radius:18px;width:100%;height:680px}
+.controls {justify-content:space-between;margin:20px 0 34px}
+footer {border-top:1px solid var(--line);color:var(--muted);justify-content:center;gap:6px;font-size:13px;padding:20px 0}
+footer a {display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:inherit}
+footer a:hover {background:var(--ui-selected)}
+@media(max-width:760px) {
+  header,main,footer {width:calc(100% - 32px)}
+  header {gap:8px;padding:14px 0}
+  #notice {order:4;width:100%}
+  #home {font-size:15px;gap:3px}
+  #home svg {width:22px;height:22px}
+  #reset,#badge {padding:6px 9px;font-size:13px}
+  .case {gap:12px;padding:18px 0}
+  .case svg {width:50px;height:50px}
+  .case p,#guide {font-size:13px}
+  nav {gap:4px;padding-bottom:10px}
+  nav a {font-size:13px;padding-inline:9px}
+  #guide {margin:14px 0}
+  #homeView,.insight-next,dialog {padding:18px}
+  .controls {gap:8px;flex-wrap:wrap}
+  #next {text-align:center}
+  .wall-tools>div {margin-left:0;flex-wrap:wrap}
+  .wall-tools button {padding:7px 10px}
+  .wall-group form {min-width:0}
+  footer {gap:1px}
+}
+footer svg {width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}
+
+nav > div {display:flex; gap:3px; align-items:center; flex-wrap:wrap}
+nav > div strong {color:var(--night-muted, #86532d);font-size:13px;padding:0 10px;letter-spacing:.05em}
+@media(max-width:800px){nav > div strong {width:100%} nav > div{gap:2px}}

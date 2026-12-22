@@ -21,11 +21,13 @@ after(async () => browser?.close());
 
 async function startBoard(t, layout) {
   const root = mkdtempSync(join(tmpdir(), 'handoff-'));
-  const location = layout === 'demo' ? root : join(root, '.agents', 'skills', 'handoffdeck');
+  const location = layout === 'demo' ? root : join(root, layout === 'project-claude' ? '.claude' : '.agents', 'skills', 'handoffdeck');
   if (layout) {
     mkdirSync(location, { recursive: true });
     copyFileSync(script, join(location, 'board.py'));
-    cpSync(join(dirname(script), 'web'), join(location, 'web'), { recursive: true });
+    for (const part of ['web', 'scripts']) {
+      cpSync(join(dirname(script), part), join(location, part), { recursive: true });
+    }
   }
   const project = layout === 'demo' ? join(root, 'demo') : root;
   const args = ['-B', layout ? join(location, 'board.py') : script, '--project', project];
@@ -40,14 +42,17 @@ async function startBoard(t, layout) {
     rmSync(root, { recursive: true, force: true });
   });
   const info = cli('init', '--name', 'Handoff test', ...(layout === 'demo' ? ['--demo'] : []));
-  server = spawn(python, [...args, 'serve', '--port', '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(python, [...args, 'serve', '--port', '0'], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, HANDOFFDECK_HOME: join(root, 'registry'), HANDOFFDECK_UPDATE_CHECK_DISABLED: '1', HANDOFFDECK_ARCHIFY: '' },
+  });
   const lines = createInterface({ input: server.stdout });
   const [line] = await once(lines, 'line', { signal: AbortSignal.timeout(8000) });
   lines.close();
   return { cli, root, info, url: JSON.parse(line).url };
 }
 
-for (const layout of ['project-skill', 'demo']) {
+for (const layout of ['project-skill', 'project-claude', 'demo']) {
   test('Copied command reads only the intended task — ' + layout, async (t) => {
     const { cli, url, info, root } = await startBoard(t, layout);
     const task = cli('add', '私有任务标题', '--owner', 'ai', '--note', '不应复制的备注');
@@ -63,7 +68,9 @@ for (const layout of ['project-skill', 'demo']) {
       assert.ok(!prompt.includes(secret));
     }
     const commands = prompt.split('\n').filter(line => line.startsWith('python3 '));
-    const path = layout === 'demo' ? 'board.py --project demo' : '.agents/skills/handoffdeck/board.py --project .';
+    const path = layout === 'demo' ? 'board.py --project demo'
+      : layout === 'project-claude' ? '.claude/skills/handoffdeck/board.py --project .'
+      : '.agents/skills/handoffdeck/board.py --project .';
     const base = 'python3 ' + path + ' --expect-instance ' + info.instance;
     assert.equal(commands[0], base + ' show ' + task.id);
     assert.ok(commands[1].startsWith(base + ' update ' + task.id + ' --version '));
@@ -72,6 +79,22 @@ for (const layout of ['project-skill', 'demo']) {
     assert.deepEqual(JSON.parse(saved), task);
   });
 }
+
+test('Status dots belong to list rows, never to the task editor', async (t) => {
+  const { cli, url } = await startBoard(t);
+  const task = cli('add', '检查状态切换');
+  const page = await browser.newPage({ locale: 'zh-CN', colorScheme: 'dark' });
+  t.after(() => page.close());
+  await page.goto(url + '?lang=zh&view=list');
+  const hasDot = select => select.evaluate(el =>
+    getComputedStyle(el.parentElement, '::before').content !== 'none');
+  assert.equal(await hasDot(page.locator(`[data-status="${task.id}"]`)), true);
+  await page.locator(`#items [data-open="${task.id}"]`).click();
+  const status = page.locator('#detailStatus');
+  assert.equal(await hasDot(status), false);
+  await status.selectOption('active');
+  assert.equal(await hasDot(status), false);
+});
 
 for (const scenario of ['close', 'escape', 'filter', 'merge']) {
   test(`CLI completes a task during a browser edit — ${scenario}`, async (t) => {

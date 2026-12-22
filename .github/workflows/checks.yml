@@ -17,5 +17,5 @@ jobs:
         run: python3 -B -m unittest -v
       - name: Install test-only browser driver
         run: npm install --prefix "$RUNNER_TEMP/browser" --no-audit --no-fund --ignore-scripts playwright@1.66.0
-      - name: Exercise browser handoffs in Chrome
-        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" node --test tests/handoff.mjs
+      - name: Exercise handoffs and project workspaces in Chrome
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright/index.mjs" node --test tests/*.mjs

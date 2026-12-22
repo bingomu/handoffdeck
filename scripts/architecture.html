@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="@@LANG@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="HandoffDeck Architecture">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@ · HandoffDeck</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#4b3025;--muted:#785e50;--line:#e8d9c6;--rust:#a83d1d;--leaf:#56642e;--paper:#fffdf8}
+body{margin:0;color:var(--ink);background:var(--paper);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1420px;margin:0 auto}
+header,footer,.legend,h2,.pair,.row,.heading{display:flex;align-items:center;gap:10px}
+header{padding:14px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:6px 12px}
+header>svg{color:var(--rust);flex-shrink:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:17px;margin-right:auto}
+header span,footer,p,small{color:var(--muted);font-size:13px}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(246px,26%,310px);align-items:start}
+#sheet{padding:12px 18px 16px;background:radial-gradient(#e7dbc8 0.8px,transparent .95px) center/16px 16px,#fcf8ef;align-self:stretch}
+.legend{font-size:12px;flex-wrap:wrap;gap:3px 16px;margin-bottom:12px;color:var(--muted)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:23px;border-top:2px solid;position:relative}
+.legend i:after{content:"";position:absolute;right:-1px;top:-5px;border-width:4px 0 4px 6px;border-color:transparent transparent transparent currentColor;border-style:solid}
+.dotted{border-top-style:dashed!important}
+.out{color:var(--rust)}
+.in{color:var(--leaf)}
+#map{position:relative;isolation:isolate}
+#edges{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+section{border:1px solid #d6bda4;border-radius:15px;background:#fffdf8c9;padding:10px 0 17px}
+section+section{margin-top:15px;border-style:dashed;border-color:#b6a57e;background:#fbf6e9ca}
+h2{font-size:13px;color:var(--muted);margin-left:18px}
+h2 svg{color:var(--rust)}
+.layer{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:20px 9px;margin:16px 21px 0}
+.layer+.layer{margin-top:22px}
+button{font:inherit;color:inherit;text-align:left;cursor:pointer;background:transparent;border:none;border-radius:9px}
+button:enabled:hover,footer a:hover{background:#faebd8}
+button:focus-visible,a:focus-visible{outline:3px solid #bd531a;outline-offset:2px}
+.node{background:#fffefa;border:1px solid #deceb8;display:flex;align-items:center;justify-content:center;gap:10px;padding:9px 6px;position:relative;box-shadow:0 2px 0 #f1e6d5}
+.node small{display:block;font-size:11.5px;line-height:1.4}
+.node b{font-size:13px;line-height:1.25;display:block;margin-bottom:3px}
+.node svg{color:#995724;flex:none}
+.node[data-linked=out]{background:#fff0e4;border-color:#ce8860}
+.node[data-linked=in]{background:#f6f6df;border-color:#96a266}
+.node[data-linked=in] svg{color:var(--leaf)}
+.node[aria-pressed=true]{color:#fffaf0;background:var(--rust);border-color:#813416;box-shadow:0 2px 0 #873916}
+.node[aria-pressed=true] small,.node[aria-pressed=true] svg{color:#fffafa}
+.node:enabled:hover{border-color:var(--rust);box-shadow:0 0 0 2px #cd754675}
+.node[aria-pressed=true]:hover{background:#882f15}
+aside{position:sticky;top:0;padding:16px 17px}
+h3{font-size:16px}
+.heading{justify-content:space-between}
+.heading button{display:none}
+#info p{margin:5px 0;font-size:12px}
+.pair{font-size:13px;gap:6px;margin:16px 0 5px;padding-top:12px;border-top:1px solid var(--line)}
+.row{width:100%;justify-content:space-between;padding:7px 5px;gap:5px;line-height:1.3;font-size:13px}
+.row small{font-size:12px;flex:none}
+svg{display:block}
+#sheet>p{margin-top:10px;font-size:12px}
+#empty{padding:32px 20px;text-align:center}
+footer{border-top:1px solid var(--line);justify-content:center;padding:16px}
+footer a{display:inline-grid;place-items:center;width:30px;height:32px;color:inherit}
+footer a:hover{color:var(--rust);cursor:pointer;border-radius:7px}
+[hidden]{display:none!important}
+@media(max-width:840px){
+ #workspace{display:block}
+ #sheet{padding:12px}
+ aside{position:static;padding:15px 18px}
+ #info .row{padding:11px 8px}
+ .heading button{display:block;font-size:13px;background:#f6efde;color:var(--rust);padding:8px 12px}
+}
+@media(max-width:560px){
+ header{padding:12px 14px}
+ header span{font-size:12px}
+ .layer .node:last-child:nth-child(odd){grid-column:1/-1}
+ .node{flex-direction:column;text-align:center;gap:4px}
+ .node svg{width:18px;height:18px}
+ .node b{font-size:12px}
+ .layer{grid-template-columns:repeat(min(2,var(--cols)),minmax(0,1fr));margin-inline:15px}
+ .legend{gap:4px 12px}
+ #sheet{padding:10px 5px}
+ .legend,#sheet>p{padding-inline:8px}
+}
+@media(max-width:345px){.layer{gap:20px 6px}.node{padding:7px 2px}.node small{font-size:11px}}
+</style>
+<style id="night" media="screen and (prefers-color-scheme:dark)">
+ :root{color-scheme:dark;--ink:#fffafa;--muted:#d3cdd2;--line:#5b575d;--rust:#ffbc91;--leaf:#abe3c5;--paper:#373538}
+ #sheet{background:radial-gradient(#5b575d .8px,transparent .95px) center/16px 16px,#211f22}
+ section{background:#373538d6;border-color:#716971}
+ section+section{background:#312f33cd;border-color:#897f89}
+ .node{background:#403e42;border-color:#807782;box-shadow:0 2px #160f1540}
+ .node svg,.heading button{color:var(--rust)}
+ .heading button,.node[data-linked=out]{background:#593448}
+ button:enabled:hover,.node[aria-pressed=true]:hover,footer a:hover{background:#714558}
+ .node[data-linked=in]{background:#293f36}
+ .node[aria-pressed=true]{background:#65344a;border-color:#f39b81;box-shadow:inset 0 0 0 1px #f39b81}
+ .node:hover{outline:2px solid #ffbc91;outline-offset:2px}
+ .node[data-linked=in]{border-color:#88b995}
+ .node[data-linked=out]{border-color:#d79576}
+ ::selection{background:#e1b1c7;color:#311b2b}
+ button:focus-visible,a:focus-visible{outline-color:#ffbf82}
+</style>
+<style>
+@media print{#workspace{display:block}aside{position:static}*{print-color-adjust:exact}.heading button{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header id="node-board" data-node-sublabel="@@PROGRESS@@">
+<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+<h1>@@TITLE@@</h1><span id="coverage"></span><span>@@PROGRESS@@</span>
+</header>
+<div id="empty" hidden><h3></h3><p></p></div>
+<div id="workspace">
+<div id="sheet">
+<div class="legend"></div>
+<div id="map"><svg id="edges" aria-hidden="true"></svg></div>
+<p id="hint"></p>
+</div>
+<aside id="info" aria-live="polite" tabindex="-1"></aside>
+</div>
+<footer hidden>© 2026 &nbsp;Made by Genzo
+<a href="https://x.com/robinham" aria-label="X" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" fill="currentColor" viewBox="0 0 24 24"><path d="M18.9 2H22l-7.2 8.2L23 22h-6.3l-5-7.2L5.4 22H2.2l8-9L2 2h6.5l4.5 6.3zM17.7 20h1.8L7.5 4H5.6z"/></svg></a>
+<a href="https://github.com/bingomu" aria-label="GitHub" target="_blank" rel="noopener noreferrer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.2.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.5-1.3-1.3-1.6-1.3-1.6-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.4-1.3-5.4-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.8 5.4-5.4 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .7"/></svg></a>
+</footer>
+</main>
+<script>
+'use strict';
+if (self!==parent) window.addEventListener('message', ({source,data}) => {
+  if (source!==parent || data?.type!=='hd-appearance' || !['dark','light'].includes(data.theme)) return;
+  document.getElementById('night').media = data.theme==='dark' ? 'screen' : 'not all';
+});
+const model = @@MODEL@@;
+const en = document.documentElement.lang === 'en';
+const t = (zh, english) => en ? english : zh;
+const $ = selector => document.querySelector(selector);
+const map = $('#map'), edges = $('#edges'), info = $('#info');
+const nodes = new Map(model.nodes.map(n => [n.id, n]));
+const related = (id) => model.links.filter(link => link.src === id || link.dst === id);
+const labels = [t('入口','Entry'),t('交互','Interface'),t('业务','Logic'),t('支撑','Shared'),t('存储','Storage'),t('集成','Integration')];
+const icons = [
+ 'M3 4h18v13H3zM8 21h8M12 17v4M7 8h2',
+ 'M3 3h18v18H3zM3 9h18M9 9v12',
+ 'M3 4h7v6H3zM14 14h7v6h-7zM10 7h8v4M14 17H6v-4',
+ 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ 'M4 6a8 3.5 0 1 0 16 0a8 3.5 0 1 0-16 0M4 6v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0',
+ 'M6 18a4.5 4.5 0 0 1-.5-9A6.7 6.7 0 0 1 18.7 10a4 4 0 0 1-.5 8z',
+];
+const icon = (layer, size=21) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="${icons[layer]}"/></svg>`;
+const kinds = {import:t('导入','Import'),script:t('加载','Script'),symbol:t('同名符号','Symbol'),signal:t('接口线索','API clue')};
+const incoming=t('谁在引用它','Used by'), outgoing=t('它依赖什么','Depends on');
+const count = n => en ? n + (n === 1 ? ' file' : ' files') : n + ' 个文件';
+let active;
+function build(){
+  $('footer').hidden = self !== parent;
+  $('#coverage').textContent = count(model.files) + (model.partial ? t(' · 部分可读',' · Partial scan') : '');
+  if (!model.files) {
+    $('#workspace').hidden=true;
+    $('#empty').hidden=false;
+    $('#empty h3').textContent=t('暂未识别到源码结构','No source structure detected');
+    $('#empty p').textContent=t('在项目目录添加可读的应用源码后重新扫描。待办仍可单独管理。','Rescan after adding readable app source files to this project. Tasks remain available separately.');
+    return;
+  }
+  $('.legend').innerHTML = `<span class="out"><i></i>${outgoing}</span><span class="in"><i></i>${incoming}</span><span><i class="dotted"></i>${t('推测关系','Inferred')}</span>`;
+  $('#hint').textContent=t('选择模块查看直接引用。按源码文件名和代码特征归类，不代表实际部署或已开通服务。','Select a module to inspect its references. Source patterns suggest responsibilities, not deployments or active services.');
+  const areas = [
+    [t('应用边界','Application'),[0,1,2,3]],
+    [t('数据与存储接口','Data & storage APIs'),[4]],
+    [t('网络与外部服务接口','Network & service APIs'),[5]],
+  ];
+  for (const [name,layers] of areas){
+    const rows=layers.map(layer => model.nodes.filter(n=>n.layer===layer)).filter(list=>list.length);
+    if (!rows.length) continue;
+    const section=document.createElement('section');
+    section.innerHTML=`<h2>${icon(layers[0],16)}${name}</h2>`;
+    for (const list of rows){
+      const row=document.createElement('div');
+      row.className='layer';
+      row.style.setProperty('--cols', list.length===4?2:Math.min(3,list.length));
+      for(const n of list){
+        const button=document.createElement('button');
+        button.className='node';
+        button.id='node-'+n.id;
+        button.dataset.nodeId=n.id;
+        button.innerHTML=`${icon(n.layer)}<span><b>${n.name}</b><small>${labels[n.layer]} · ${count(n.count)}</small></span>`;
+        button.onclick=()=>select(n.id,true);
+        row.append(button);
+      }
+      section.append(row);
+    }
+    map.append(section);
+  }
+  const candidates=model.nodes.filter(n=>n.layer<4);
+  const weight=n=>related(n.id).length+(n.layer===0?3:0);
+  select(candidates.sort((a,b)=>weight(b)-weight(a))[0].id);
+}
+function select(id,move){
+  active=id;
+  const selected=nodes.get(id);
+  const links=related(id);
+  for(const button of map.querySelectorAll('.node')){
+    button.setAttribute('aria-pressed',button.dataset.nodeId===id);
+    delete button.dataset.linked;
+  }
+  info.innerHTML=`<div class="heading"><h3>${selected.name}</h3><button>↑ ${t('返回图中','Back')}</button></div>
+    <p>${labels[selected.layer]} · ${count(selected.count)} · ${selected.languages.join(' / ')}</p>`;
+  $('.heading button').onclick=()=>$('#node-'+id).focus();
+  if (selected.examples.length){
+    const examples=document.createElement('p');
+    examples.textContent=t('例如 ','e.g. ')+selected.examples.join(' · ');
+    info.append(examples);
+  }
+  if (selected.layer>=4) info.insertAdjacentHTML('beforeend',`<p>${t('按引用接口或 SDK 的源文件数统计。','Counts source files referencing this API or SDK.')}</p>`);
+  for (const dir of ['out','in']){
+    const group=links.filter(link=>dir==='out'?link.src===id:link.dst===id);
+    if(!group.length) continue;
+    info.insertAdjacentHTML('beforeend',`<strong class="pair ${dir}">${dir==='out'?'→ '+outgoing:'← '+incoming}</strong>`);
+    for(const link of group){
+      const target=dir==='out'?link.dst:link.src;
+      $('#node-'+target).dataset.linked=dir;
+      const button=document.createElement('button');
+      button.className='row';
+      button.innerHTML=`<span>${nodes.get(target).name}</span><small>${kinds[link.kind]} × ${link.count}</small>`;
+      button.onclick=()=>select(target,true);
+      info.append(button);
+    }
+  }
+  if (links.length) info.insertAdjacentHTML('beforeend',`<p>${t('× 表示识别出的文件引用数，不统计运行次数。','Counts source references, not runtime calls.')}</p>`);
+  if (!links.length) info.insertAdjacentHTML('beforeend',`<p>${t('未识别到跨模块引用。','No cross-module references detected.')}</p>`);
+  draw();
+  if (move) {
+    const narrow=matchMedia('(max-width:840px)').matches;
+    info.focus({preventScroll:!narrow});
+    if (narrow) info.scrollIntoView({block:'start'});
+  }
+}
+// Connect only the selected neighbourhood. Long routes use the outside rails
+// so labels and intermediate modules stay readable at every viewport width.
+function draw(){
+  if(!active)return;
+  const rect=map.getBoundingClientRect();
+  const box=id=>{
+    const r=$('#node-'+id).getBoundingClientRect();
+    return {x:r.left-rect.left+r.width/2,top:r.top-rect.top,bottom:r.bottom-rect.top};
+  };
+  edges.innerHTML=`<defs>${['out','in'].map(dir=>`<marker id="${dir}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="var(--${dir==='out'?'rust':'leaf'})"/></marker>`).join('')}</defs>`;
+  for(const link of related(active)){
+    const out=link.src===active;
+    const a=box(link.src), b=box(link.dst);
+    const down=b.top>=a.top;
+    const same=Math.abs(b.top-a.top)<2;
+    a.x+=out?7:-7;
+    b.x+=out?7:-7;
+    const y1=down?a.bottom:a.top, y2=down&&!same?b.top:b.bottom;
+    const x=out?rect.width-7:7;
+    // Keep opposite directions on separate tracks, including mutual references.
+    const l1=y1+(down ? (out?8:14) : (out?-14:-8));
+    const l2=y2+(down&&!same ? (out?-14:-8) : (out?8:14));
+    const path=same || Math.abs(y1-y2)<28
+      ? `M${a.x} ${y1}V${l1}H${b.x}V${y2}`
+      : `M${a.x} ${y1}V${l1}H${x}V${l2}H${b.x}V${y2}`;
+    const dash=['signal','symbol'].includes(link.kind)?'5 4':'none';
+    edges.insertAdjacentHTML('beforeend',`<path d="${path}" fill="none" stroke="var(--${out?'rust':'leaf'})" stroke-width="1.7" stroke-dasharray="${dash}" marker-end="url(#${out?'out':'in'})"/>`);
+  }
+}
+build();
+new ResizeObserver(draw).observe(map);
+if (self!==parent) new ResizeObserver(()=>parent.postMessage({type:'hd-arch-height',height:document.body.offsetHeight},'*')).observe(document.body);
+</script>
+</body>
+</html>

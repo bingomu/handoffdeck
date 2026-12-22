@@ -1,0 +1,304 @@
+/* The period selector controls the whole page. A daily source only affects the funnel. */
+.economics {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--night-surface, #fffefa);
+  box-shadow: var(--depth);
+  color: var(--ink);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.eco-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+}
+.eco-funnel,
+.eco-waterfall {
+  container: economics / inline-size;
+  min-width: 0;
+}
+.eco-heading,
+.eco-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+}
+.eco-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+}
+.economics > .eco-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+}
+.economics :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  font: inherit;
+  min-height: 40px;
+  width: 100%;
+  padding: 8px 14px;
+  background-color: var(--night-inset, white);
+  border: 1px solid var(--night-strong-edge, #dfc8a9);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.economics select {
+  width: auto;
+  padding-right: 44px;
+  appearance: none;
+  background: var(--night-inset, #fff)
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%2376583f' stroke-width='1.8'/%3E%3C/svg%3E")
+    no-repeat right 14px center / 16px;
+}
+.economics :is(input, select):hover {
+  border-color: var(--night-strong-edge, #bd7953);
+}
+.economics :is(input, select):focus-visible {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--tint);
+}
+.economics p {
+  margin: 12px 0 0;
+  line-height: 1.55;
+  font-size: 14px;
+  color: var(--muted);
+}
+.economics summary {
+  cursor: pointer;
+  padding-block: 10px;
+  color: var(--night-rust, var(--brand));
+  font-weight: 600;
+}
+.economics summary:hover {
+  color: var(--night-rust, #903415);
+}
+.economics button,
+.eco-day {
+  margin-top: 12px;
+}
+.eco-stages {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+.eco-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5px 8px;
+}
+.eco-stage > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: baseline;
+}
+.eco-stage strong {
+  font-size: 17px;
+}
+.eco-stage small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.eco-stage b {
+  color: var(--ink);
+}
+.eco-stage .eco-track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 18px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--night-honey, #f7eddc);
+}
+.economics :is(.eco-track, .eco-amounts) svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #df772f;
+  stroke: none;
+}
+.eco-stage:nth-child(2) rect {
+  fill: #cd5624;
+}
+.eco-stage:nth-child(3) rect {
+  fill: var(--night-rust, #983c19);
+}
+.eco-track:empty {
+  background: transparent;
+  border: 1px dashed var(--night-strong-edge, #c6a583);
+}
+.eco-amounts {
+  display: grid;
+  grid-template-columns: fit-content(28%) minmax(0, 1fr) max-content;
+  column-gap: 12px;
+  margin-top: 20px;
+}
+.eco-amounts > div {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  grid-column: 1 / -1;
+  min-height: 40px;
+}
+.eco-amounts b {
+  grid-column: 3;
+  text-align: right;
+}
+.eco-amounts line {
+  stroke: #b48559;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+}
+.eco-amounts .eco-axis {
+  stroke: var(--night-muted, #977556);
+}
+.eco-amounts .eco-out rect {
+  fill: var(--night-rust, #b94528);
+}
+.eco-amounts .eco-in rect {
+  fill: var(--night-gold, #99701a);
+}
+.eco-amounts > div:last-child {
+  font-weight: 700;
+  background: var(--night-wash, #fff2df);
+}
+.eco-amounts > div:last-child b {
+  font-size: 16px;
+}
+.eco-results.eco-loss span:last-child strong,
+.eco-amounts .eco-out:last-child,
+.economics .eco-error {
+  color: var(--night-rust, #a13620);
+}
+.eco-model {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.eco-model summary {
+  font-size: 16px;
+}
+.eco-model summary span {
+  font-size: 13px;
+  margin-left: 10px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.eco-fields,
+.eco-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.eco-fields input,
+.eco-results strong {
+  margin-top: 6px;
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
+.eco-results {
+  background: var(--night-wash, #fff2df);
+  padding: 16px;
+  border-radius: 12px;
+}
+@container data-space (max-width: 805px) {
+  .eco-panels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .eco-waterfall {
+    border-top: 1px solid var(--line);
+    padding-top: 18px;
+  }
+}
+@container data-space (max-width: 540px) {
+  .economics {
+    padding: 18px;
+    gap: 12px;
+  }
+  .eco-fields,
+  .eco-results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eco-fields label,
+  .eco-results span {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+}
+@container economics (max-width: 330px) {
+  .eco-amounts {
+    column-gap: 7px;
+    font-size: 13px;
+  }
+  .eco-amounts > div:last-child b {
+    font-size: 14px;
+  }
+  .eco-stage small {
+    grid-column: 1 / -1;
+  }
+}
+.eco-panels .eco-heading {
+  min-height: 40px;
+}
+.eco-bar {
+  position: relative;
+  align-self: stretch;
+}
+.eco-bar svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.eco-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.eco-steps li:not(:last-child)::after {
+  content: '›';
+  margin-left: 14px;
+  color: var(--night-rust, #b14013);
+  font-size: 18px;
+}
+@container economics (max-width: 460px) {
+  .eco-amounts.is-wide {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .eco-amounts.is-wide > div {
+    padding-top: 8px;
+  }
+  .eco-amounts.is-wide b {
+    grid-column: 2;
+  }
+  .eco-amounts.is-wide .eco-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    height: 24px;
+  }
+  .eco-amounts.is-wide .eco-bar line {
+    display: none;
+  }
+  .eco-amounts.is-wide .eco-bar .eco-axis {
+    display: block;
+  }
+}

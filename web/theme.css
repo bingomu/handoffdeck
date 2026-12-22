@@ -1,0 +1,577 @@
+/* Light mode keeps each component's original palette. For dark mode use
+   neutral layers for reading, berry navigation and a few colored signals. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: var(--paper);
+  --paper: #211f22;
+  --nav: #46283a;
+  --white: #373538;
+  --line: #5b575d;
+  --ink: #fffafa;
+  --muted: #d3cdd2;
+  --accent: #ffbc91;
+  --forest: #abe3c5;
+  --brand: #b83c27;
+  --tint: #593448;
+  --depth: 0 2px 3px #150f1426, 0 6px 16px #150f142e;
+
+  --ui-hover: #68475d;
+  --ui-press: #67374a;
+  --ui-row: #493b46;
+  --ui-edge: #f39b81;
+  --ui-text: #fff8fa;
+  --ui-focus: #ffbf82;
+  --ui-strong-hover: #a52e1f;
+  --ui-strong-press: #9a2d21;
+  --ui-selected: #65344a;
+  --ui-selected-hover: #783f54;
+  --ui-selected-ink: #fff3ed;
+  --ui-danger: #ffb5b6;
+
+  --night-surface: var(--white);
+  --night-raised: #403e42;
+  --night-inset: #28262a;
+  --night-subtle: #312f33;
+  --night-wash: #454046;
+  --night-peach: #573540;
+  --night-honey: #403b35;
+  --night-sheen: #fffafe12;
+  --night-olive: #293f36;
+  --night-rose: #502c40;
+  --night-edge: var(--line);
+  --night-rule: #504c52;
+  --night-strong-edge: #897f89;
+  --night-shadow: #160f1538;
+  --night-overlay: #150e15b5;
+
+  --night-ink: var(--ink);
+  --night-copy: #ede8eb;
+  --night-muted: var(--muted);
+  --night-rust: var(--accent);
+  --night-gold: #ffda8e;
+  --night-leaf: var(--forest);
+  --night-red: #ffb1b7;
+  --night-primary: var(--brand);
+  --night-success: #70bd93;
+
+  --chart-track: #302d33;
+  --chart-apricot: #df9d69;
+  --chart-coral: #df8069;
+  --chart-honey: #d8b161;
+  --chart-olive: #a1b569;
+}
+
+:root[data-theme="dark"] :is(dialog, select, input, textarea) {
+  color-scheme: dark;
+}
+:root[data-theme="dark"] :is(input, textarea, select):not(:disabled) {
+  caret-color: var(--accent);
+}
+:root[data-theme="dark"] :is(#journeyForm .field > select, .economics select, .arc-kind select,
+    .arc-edit select, .arc-lookup select, .gr-fields select, .gr-month, .st-editor select,
+    .pulse-heading select, .vb-tools select, .dm-inner select, #decisionLab select) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23e5dce2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  background-position: right 14px center;
+  background-repeat: no-repeat;
+}
+:root[data-theme="dark"] dialog::backdrop {
+  background-color: var(--night-overlay);
+}
+/* Use a border for pointer feedback. Brightness filters also dim text. */
+:root[data-theme="dark"] :is(dialog, .note-card, .wall-world, .mind-diagram, .pulse-panel, .g-bar,
+    .insight-bars, .st-panel, .roi-plot, .tg-traffic, .cv-scores) {
+  --active-filter: none;
+}
+:root[data-theme="dark"] dialog button:disabled:not(.cv-cell) {
+  color: #bfb6c1;
+  background-color: var(--night-subtle);
+  border-color: var(--line);
+  opacity: 1;
+}
+:root[data-theme="dark"] dialog button:enabled:not(.primary, [data-swatch], .cv-cell, .st-point, .roi-dot):active {
+  box-shadow: inset 0 0 0 2px var(--ui-focus);
+}
+
+/* Dialogs stand above the cards. Keep their fields recessed even when
+   the surrounding panel or the focused field carries its own hue. */
+:root[data-theme="dark"] dialog[open]:not(.cv-screen) {
+  background-color: var(--night-surface);
+  border-color: var(--night-strong-edge);
+  box-shadow: 0 20px 64px #100b1259, 0 0 0 1px #fff7fc14;
+}
+:root[data-theme="dark"] dialog :is(textarea, select, input:not([type=checkbox], [type=radio], [type=color], [type=range], [type=file])):enabled {
+  color: var(--night-ink);
+  background-color: var(--night-inset);
+  border-color: var(--night-strong-edge);
+}
+:root[data-theme="dark"] dialog :is(textarea, select, input):enabled:is(:hover, :focus-visible) {
+  border-color: var(--ui-focus);
+}
+:root[data-theme="dark"] :is(textarea, input)::placeholder {
+  color: #c6bfc7;
+  opacity: 1;
+}
+:root[data-theme="dark"] ::selection {
+  background: #e1b1c7;
+  color: #311b2b;
+}
+
+/* Keep the stored paper color intact. Derive an edge, a quiet paper and
+   readable ink for any user color, including near-black and white. */
+:root[data-theme="dark"] :is(.note-card, .wall-world article, #noteForm, #noteReader, #reader.note-preview, .recent [data-read-note]) {
+  --paper-edge: color-mix(in srgb, var(--note-color) 55%, #beb5bf);
+  --paper-face: color-mix(in srgb, var(--note-color) 21%, #26232a);
+  --paper-foot: color-mix(in srgb, var(--note-color) 12%, #26232a);
+  --paper-label: color-mix(in srgb, var(--note-color) 18%, #fffbff);
+  --paper-tint: color-mix(in srgb, var(--paper-edge) 18%, var(--paper-foot));
+}
+@supports (color: oklch(from red 0.5 c h)) {
+  :root[data-theme="dark"] :is(.note-card, .wall-world article, #noteForm, #noteReader, #reader.note-preview, .recent [data-read-note]) {
+    --paper-edge: oklch(from var(--note-color) clamp(.68, l, .78) min(c, .115) h);
+    --paper-face: oklch(from var(--note-color) clamp(.33, calc(.29 + l * .11), .39) min(c, .06) h);
+    --paper-foot: oklch(from var(--note-color) .3 min(c, .033) h);
+    --paper-label: oklch(from var(--note-color) .91 min(c, .062) h);
+  }
+}
+:root[data-theme="dark"] :is(.note-card, .wall-world article) {
+  --muted: var(--paper-label);
+  --accent: var(--paper-label);
+  --ui-edge: var(--paper-edge);
+  --ui-hover: var(--paper-tint);
+  --ui-text: var(--ink);
+  --night-rule: #fffaff26;
+  background: linear-gradient(150deg, var(--paper-face), var(--paper-foot));
+  border-color: color-mix(in srgb, var(--paper-edge) 38%, var(--paper-foot));
+  border-top-color: var(--paper-edge);
+}
+:root[data-theme="dark"] :is(.note-card, .wall-world article):is(:focus-within, :hover) {
+  box-shadow: 0 0 0 1px var(--paper-edge), var(--depth);
+}
+:root[data-theme="dark"] :is(.note-card .kind, .note-tags button, #noteWall [data-wall=group]) {
+  color: var(--paper-label);
+  background: #19131d4d;
+}
+:root[data-theme="dark"] :is(.note-card .note-body, .note-tags button, #noteWall article button):enabled:hover {
+  color: var(--ink);
+  background: var(--paper-tint);
+  box-shadow: inset 0 0 0 1px var(--paper-edge);
+}
+:root[data-theme="dark"] :is(.note-card, #noteWall article) button[aria-pressed=true]:enabled {
+  color: #281d28;
+  background: var(--paper-label);
+  border-color: var(--paper-label);
+  box-shadow: none;
+}
+:root[data-theme="dark"] .wall-stage {
+  background-color: var(--night-inset);
+  background-image: radial-gradient(#b3a5b540 1px, transparent 1.2px);
+}
+:root[data-theme="dark"] .wall-lines {
+  stroke: #b29cae;
+}
+:root[data-theme="dark"] :is(.wall-origin, .wall-peer) {
+  outline-color: var(--paper-label);
+  outline-offset: 3px;
+}
+:root[data-theme="dark"] .recent [data-read-note] .kind {
+  background: var(--paper-face);
+  color: var(--paper-label);
+}
+:root[data-theme="dark"] :is(#noteReader, #reader.note-preview)[open] {
+  background: linear-gradient(155deg, var(--paper-face), var(--night-inset) 65%);
+  border-top: 5px solid var(--paper-edge);
+}
+:root[data-theme="dark"] :is(#noteReader .reader-head h2, #reader.note-preview h2) {
+  color: var(--paper-label);
+}
+:root[data-theme="dark"] #noteForm #noteBody:enabled {
+  background: var(--paper-foot);
+  border-color: var(--paper-edge);
+}
+:root[data-theme="dark"] #noteForm #noteBody:enabled:is(:hover, :focus-visible) {
+  border-color: var(--paper-label);
+}
+:root[data-theme="dark"] .note-palette :is(button, .pick-color):hover {
+  background: var(--night-wash);
+}
+:root[data-theme="dark"] .note-palette button::before {
+  background: color-mix(in srgb, var(--swatch) 83%, var(--night-inset));
+}
+:root[data-theme="dark"] .note-palette :is(button[aria-pressed=true], .pick-color:has(:focus-visible))::before,
+:root[data-theme="dark"] .note-palette:not(:has([aria-pressed=true])) .pick-color::before {
+  outline-color: var(--ink);
+}
+
+/* Give the navigation its own hue. Keep the current location distinct
+   when the pointer moves over another destination. */
+:root[data-theme="dark"] .mast {
+  background: #2c2a2e;
+}
+:root[data-theme="dark"] .hub-tools .search:not(:hover) {
+  background: var(--paper);
+  border-color: var(--line);
+}
+:root[data-theme="dark"] #sidebar {
+  --night-muted: #e2c4d3;
+  background: linear-gradient(180deg, var(--nav), #342130);
+  border-color: #684557;
+}
+:root[data-theme="dark"] #sidebar .nav-group::after {
+  background: #f1c3da40;
+}
+:root[data-theme="dark"] #sidebar #tabs .count {
+  color: var(--ink);
+  background: #fff5fc1f;
+}
+/* During a channel change the text and fill swap brightness together. */
+:root[data-theme="dark"] #sidebar :is(#tabs, .viewbar, #groupsPanel) button {
+  transition-property: box-shadow;
+}
+:root[data-theme="dark"] #sidebar :is(#tabs, .viewbar, #groupsPanel) button[aria-pressed="true"] {
+  color: #401c29;
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 2px 6px var(--night-shadow);
+}
+:root[data-theme="dark"] #sidebar :is(#tabs, .viewbar) button[aria-pressed="true"] svg {
+  color: inherit;
+}
+:root[data-theme="dark"] #sidebar #tabs button[aria-pressed="true"] .count {
+  color: inherit;
+  background: #481c291a;
+}
+:root[data-theme="dark"] #settingsLayout:not(:checked) {
+  background: #867984;
+}
+:root[data-theme="dark"] #settingsLayout:checked {
+  background: #cb492c;
+}
+:root[data-theme="dark"] #settingsLayout::before {
+  background: #fffafa;
+}
+
+/* Today has a recessed panel, raised project cards and a quieter strip
+   for the supporting evidence. Status colors stay on their own labels. */
+:root[data-theme="dark"] #todayFocus {
+  background: #2e2c30;
+  border-color: var(--night-rule);
+}
+:root[data-theme="dark"] .focus-card {
+  --night-honey: var(--night-subtle);
+}
+:root[data-theme="dark"] .focus-card .focus-owner:not(.auto) {
+  color: #ffccd7;
+  background: var(--night-rose);
+}
+:root[data-theme="dark"] .focus-percent {
+  --night-peach: var(--line);
+}
+:root[data-theme="dark"] #homeView .home-stack .north {
+  background: linear-gradient(125deg, #473441, #56303d);
+  border-color: #764958;
+}
+
+@media (hover: hover), (any-hover: hover) {
+  :root[data-theme="dark"] #sidebar :is(#tabs, .viewbar, #groupsPanel) button:enabled:not([aria-pressed="true"]):hover,
+  :root[data-theme="dark"] #sidebar #openSettings:enabled:hover,
+  :root[data-theme="dark"] #sidebar #channelNav > summary:hover {
+    background: #674258;
+    color: white;
+    box-shadow: inset 0 0 0 1px #ba7e9d;
+  }
+  :root[data-theme="dark"] #sidebar :is(#tabs, .viewbar, #groupsPanel) button[aria-pressed="true"]:enabled:hover {
+    background: #ffd0ac;
+  }
+  :root[data-theme="dark"] .focus-card:not(.live-clock):hover,
+  :root[data-theme="dark"] #projects .deck-card:hover {
+    border-color: #b993a7;
+  }
+  :root[data-theme="dark"] #todayFocus .focus-canvas button[data-visit]:hover {
+    background: var(--ui-hover);
+    color: var(--ui-text);
+    box-shadow: inset 0 0 0 1px var(--ui-edge);
+    --night-muted: var(--night-copy);
+  }
+  :root[data-theme="dark"] #todayFocus :is(.focus-name, .focus-action, .focus-tools button,
+      .focus-more, [data-focus-guide]):enabled:not([data-time="pause"]):hover {
+    background: var(--ui-hover);
+    color: var(--ui-text);
+  }
+  :root[data-theme="dark"] #todayFocus :is(.focus-action, .focus-name):enabled:hover {
+    box-shadow: 0 0 0 4px var(--ui-hover);
+    border-radius: 5px;
+    --muted: var(--night-copy);
+  }
+}
+
+
+:root[data-theme="dark"] #diagramFrame { filter: none; }
+
+/* Chart paint is less luminous than text. Preserve the data color under a
+   pointer and add a separate edge for focus or the selected observation. */
+:root[data-theme="dark"] :is(.proof-ring, .coverage-gauge, .tg-dial) {
+  background: conic-gradient(var(--chart-apricot) var(--filled, var(--coverage, var(--tg-pct))), var(--chart-track) 0);
+}
+:root[data-theme="dark"] :is(.brief-track, .plan-bar, .eco-track, .tg-meter, .insight-track, .gr-band, .cv-bar, .value-meter, .bar-list button i) {
+  background-color: var(--chart-track);
+}
+:root[data-theme="dark"] :is(.gr-band, .brief-track, .plan-bar) i,
+:root[data-theme="dark"] .bar-list button i span { background: var(--chart-coral); }
+:root[data-theme="dark"] .brief-track i:nth-child(3n+2),
+:root[data-theme="dark"] .plan-row:nth-child(3n+3) i,
+:root[data-theme="dark"] .bar-list button:nth-child(n+3) i span { background: var(--chart-honey); }
+:root[data-theme="dark"] .plan-row:nth-child(3n+2) i,
+:root[data-theme="dark"] .brief-track i:nth-child(3n+3),
+:root[data-theme="dark"] :is(.tg-track, .tg-meter, .cv-bar) i { background: var(--chart-olive); }
+:root[data-theme="dark"] .tg-track:has(i),
+:root[data-theme="dark"] .bar-list button:nth-child(2) i span,
+:root[data-theme="dark"] [aria-pressed=true] :is(.tg-meter, .cv-bar) i { background: var(--chart-apricot); }
+:root[data-theme="dark"] .usage-selected i {
+  background: linear-gradient(to right, var(--chart-apricot) var(--share), var(--chart-track) var(--share));
+}
+:root[data-theme="dark"] .eco-stage rect { fill: var(--chart-apricot); }
+:root[data-theme="dark"] .eco-stage:nth-child(2) rect { fill: var(--chart-coral); }
+:root[data-theme="dark"] .eco-stage:nth-child(3) rect { fill: #cf8894; }
+:root[data-theme="dark"] .eco-amounts .eco-out rect { fill: var(--chart-coral); }
+:root[data-theme="dark"] .eco-amounts .eco-in rect { fill: var(--chart-honey); }
+:root[data-theme="dark"] .eco-amounts line:not(.eco-axis) { stroke: #b39b8c; }
+:root[data-theme="dark"] .pulse-bars button i { background: var(--chart-apricot); }
+:root[data-theme="dark"] .pulse-bars button:is(:hover,:focus-visible) i { background: var(--night-gold); }
+:root[data-theme="dark"] .pulse-bars button[aria-pressed=true] i {
+  background: var(--chart-coral);
+  box-shadow: 0 0 0 1.5px var(--ink);
+}
+:root[data-theme="dark"] .insight-track::after { background: #efe3e1a8; }
+:root[data-theme="dark"] .insight-track i { background: var(--chart-honey); }
+:root[data-theme="dark"] .insight-bars [aria-pressed=true] i { background: var(--chart-apricot); }
+:root[data-theme="dark"] .insight-track i.loss {
+  background: repeating-linear-gradient(45deg, #c97475 0 4px, #f0ac9a 4px 7px);
+}
+:root[data-theme="dark"] .g-bar { background: color-mix(in srgb, var(--tone) 78%, var(--chart-track)); }
+:root[data-theme="dark"] .tone-todo { --tone: #e4bcac; }
+:root[data-theme="dark"] .tone-later { --tone: #c7bbd2; }
+:root[data-theme="dark"] .g-bar:is(:hover,:focus-visible) { box-shadow: 0 0 0 2px var(--ink); }
+:root[data-theme="dark"] :is(.is-unknown, .is-skip, .is-active, .is-proven, .is-blocked) {
+  --mark: var(--stamp);
+  --ring: color-mix(in srgb, var(--stamp) 65%, var(--night-inset));
+  --fill: var(--halo);
+}
+:root[data-theme="dark"] .is-blocked { --halo: #59353e; }
+:root[data-theme="dark"] .is-active { --halo: #51412c; }
+
+/* Share a swatch between each series and its key, never its text. */
+:root[data-theme="dark"] :is(.hist-strip .clock, .hist-footer i:first-child, .gr-dot.gr-published, .vb-tools i.vb-pass),
+:root[data-theme="dark"] .usage-meta .usage-timed::before { background: var(--chart-olive); }
+:root[data-theme="dark"] :is(.hist-strip .approx, .hist-footer i+i, .gr-dot.gr-ready, .vb-tools i.vb-delivery),
+:root[data-theme="dark"] .usage-meta .usage-estimate::before { background: var(--chart-apricot); }
+:root[data-theme="dark"] .gr-band b {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+:root[data-theme="dark"] .gr-dot { background: #c1b0a6; }
+:root[data-theme="dark"] .vb-tools i:is(.vb-fee, .vb-blocked) { background: var(--chart-coral); }
+:root[data-theme="dark"] .vb-tools i.vb-pending { background: var(--chart-honey); }
+:root[data-theme="dark"] .vb-tools i.vb-acquire { background: #c889a2; }
+:root[data-theme="dark"] .vb-tools i.vb-skip { background: #a096a3; }
+:root[data-theme="dark"] .vb-tools :is(input,select,textarea):hover { border-color: var(--ui-edge); }
+:root[data-theme="dark"] .vb-tools :focus-visible { outline-color: var(--ui-focus); }
+
+/* Numbered points and their legend keys always share a swatch. */
+:root[data-theme="dark"] :is(.roi-plot, .roi-key) .gain { --dot: var(--chart-olive); }
+:root[data-theme="dark"] :is(.roi-plot, .roi-key) .loss { --dot: var(--chart-coral); }
+:root[data-theme="dark"] :is(.roi-plot, .roi-key) .flat { --dot: var(--chart-honey); }
+:root[data-theme="dark"] :is(.roi-plot, .roi-key) .unknown { --dot: #b4a8b3; }
+:root[data-theme="dark"] .st-panel :is(.st-number, .st-point) { --dot: #c6aa8b; }
+:root[data-theme="dark"] .st-panel :is(.st-own .st-number, .st-point.st-own) { --dot: var(--chart-coral); }
+:root[data-theme="dark"] :is(.roi-plot .roi-dot, .st-panel .st-number, .st-panel .st-point) {
+  background: var(--dot);
+  color: #291d22;
+  border-color: var(--paper);
+}
+:root[data-theme="dark"] :is(.roi-dot, .st-point):is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 2px var(--night-copy);
+}
+:root[data-theme="dark"] :is(.roi-plot .roi-dot[aria-pressed=true], .st-panel .st-point.st-highlight) {
+  box-shadow: 0 0 0 3px var(--ui-focus), 0 0 0 6px #f5bc823d;
+}
+:root[data-theme="dark"] .roi-plot { --line: #766d76; }
+:root[data-theme="dark"] .value-meter i,
+:root[data-theme="dark"] .value-criterion b::before {
+  background-color: color-mix(in srgb, var(--part) 63%, #e8c9b5);
+}
+:root[data-theme="dark"] .quad-area {
+  --edge-color: var(--chart-honey);
+  --shade: #5d4931;
+}
+:root[data-theme="dark"] .quad-area.invest { --edge-color: var(--chart-olive); --shade: #3d5845; }
+:root[data-theme="dark"] .quad-area.watch { --edge-color: var(--chart-apricot); --shade: #5b433b; }
+:root[data-theme="dark"] .quad-area.maintain { --edge-color: #e29793; --shade: #693949; --label: #ffccd2; }
+:root[data-theme="dark"] .quad-grid {
+  background-image: linear-gradient(to right, #efdacf13 1px, transparent 1px), linear-gradient(to top, #efdacf13 1px, transparent 1px);
+}
+:root[data-theme="dark"] .quad-cross::before,
+:root[data-theme="dark"] .quad-cross::after { border-color: #ffcda7; }
+:root[data-theme="dark"] .quad-name { text-shadow: 0 1px 2px #170e16; }
+:root[data-theme="dark"] .quad-point.highlight .quad-name {
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--paper);
+  color: var(--ink);
+  border-radius: 3px;
+}
+:root[data-theme="dark"] .quad-point.highlight .quad-bubble {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ui-focus);
+}
+:root[data-theme="dark"] :is(.tool-sections, .tool-list, .cv-tools, .cv-scores, .tg-comparisons, .tg-traffic,
+    .pulse-metrics, .analytics-filters, .insight-controls, .insight-bars, .path-bar, .lab-tabs, .plan-modes,
+    .hist-card, dialog) button[aria-pressed=true]:not([data-swatch], .roi-dot, .st-point, .pulse-bars button),
+:root[data-theme="dark"] .mind-limb button[aria-expanded=true] {
+  color: var(--ui-selected-ink);
+  background: var(--ui-selected);
+  border-color: var(--ui-edge);
+  box-shadow: inset 0 0 0 1px var(--ui-edge);
+}
+
+
+/* These are previews of the two palettes and do not change with the page. */
+#shellSettings #settingsTheme {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding: 17px 0 16px;
+}
+.theme-choices {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  color: var(--ink);
+}
+.theme-choices legend {
+  padding: 0;
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.theme-choices label {
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+  font-weight: 500;
+}
+.theme-choices input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  pointer-events: none;
+}
+.theme-preview {
+  display: block;
+  position: relative;
+  height: 65px;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 0 0 8px;
+  border: 1px solid var(--line);
+}
+.theme-preview i {
+  position: absolute;
+  inset: 0;
+  --sample-bg: #faf6ed;
+  --sample-nav: #ffe8c4;
+  --sample-bar: #fffdfa;
+  --sample-line: #ddc6ae;
+  --sample-detail: #825333;
+  background:
+    linear-gradient(var(--sample-bar) 0 0) top / 100% 20% no-repeat,
+    linear-gradient(90deg, var(--sample-nav) 28%, var(--sample-bg) 28%);
+}
+.theme-preview i::before, .theme-preview i::after {
+  content: "";
+  position: absolute;
+  border-radius: 3px;
+}
+.theme-preview i::before {
+  top: 31%;
+  left: 5%;
+  width: 18%;
+  height: 6px;
+  background: var(--sample-current, #cb5324);
+  box-shadow: 0 11px var(--sample-line), 0 22px var(--sample-line);
+}
+.theme-preview i::after {
+  inset: 30% 7% 13% 35%;
+  background:
+    linear-gradient(var(--sample-detail) 0 0) 15% 25% / 47% 12%,
+    linear-gradient(var(--sample-line) 0 0) 30% 55% / 70% 10%,
+    linear-gradient(var(--sample-line) 0 0) 22% 80% / 55% 10%,
+    var(--sample-bar);
+  background-repeat: no-repeat;
+}
+.theme-preview i + i {
+  --sample-bg: #211f22;
+  --sample-nav: #46283a;
+  --sample-bar: #403e42;
+  --sample-line: #897f89;
+  --sample-detail: #ffbc91;
+  --sample-current: #ffbc91;
+}
+[value="light"] + .theme-preview i + i { display: none; }
+[value="system"] + .theme-preview i + i { clip-path: polygon(62% 0,100% 0,100% 100%,38% 100%); }
+.theme-choices label:hover .theme-preview {
+  border-color: var(--ui-edge);
+  outline: 2px solid var(--ui-edge);
+  outline-offset: -2px;
+}
+.theme-choices input:checked + .theme-preview {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.theme-choices input:checked ~ span:last-child {
+  color: var(--accent);
+  font-weight: 700;
+}
+.theme-choices input:checked + .theme-preview::after {
+  content: "";
+  position: absolute;
+  inset: auto 4px 4px auto;
+  width: 18px;
+  height: 18px;
+  background: #ae3b15 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2'/%3E%3C/svg%3E");
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #fff5e6;
+}
+.theme-choices input:focus-visible + .theme-preview {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 4px;
+}
+#demoTheme, #themeDialog button {
+  height: 40px;
+  width: 40px;
+  padding: 0;
+}
+#themeDialog form {
+  position: absolute;
+  top: 13px;
+  right: 16px;
+}
+#themeDialog button { border-color: transparent; }
+#themeDialog legend { margin-bottom: 24px; font-size: 18px; font-weight: 700; }
+@media (max-width: 520px) {
+  .theme-preview { height: 54px; }
+  .theme-choices { gap: 10px; }
+  .theme-choices label { font-size: 13px; }
+  #themeDialog { padding-inline: 18px; }
+}
+@media (forced-colors: active) {
+  .theme-choices input:checked + .theme-preview { outline: 2px solid Highlight; }
+}

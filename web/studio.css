@@ -1,0 +1,762 @@
+/* One shell for the manager and the project workspaces. */
+:root {
+  --paper: #faf6ed;
+  --ink: #503123;
+  --muted: #76583f;
+  --line: #eadfcd;
+  --brand: #bc421b;
+  --accent: #b5411c;
+  --forest: #884824;
+  --tint: #ffe8d2;
+  --nav: #ffeed3;
+  --nav-width: clamp(198px, 16vw, 236px);
+  --gutter: clamp(24px, 2.5vw, 40px);
+  --header: 68px;
+  --depth: 0 2px 3px #8e481409, 0 6px 18px #8e481407;
+  font-family: 'Avenir Next', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  color: var(--ink);
+  background: var(--paper);
+}
+.brand {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  min-height: 40px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+  gap: 9px;
+}
+.brand .brandmark {
+  background: linear-gradient(145deg, #ff873f, #d34116);
+}
+.hub-name,
+.mast .project {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--night-copy, #66402d);
+  min-width: 0;
+}
+.mast .divider {
+  display: none;
+}
+.mast #language {
+  border-color: var(--line);
+  color: var(--night-muted, #815135);
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 12px;
+}
+#openHub,
+#addNote:not(.primary),
+.pagehead #manager {
+  color: var(--accent);
+}
+.pagehead #manager {
+  background: var(--night-surface, white);
+  border-color: var(--night-edge, #f9e3cf);
+}
+.mast #openHub {
+  flex: none;
+}
+.pagehead {
+  gap: 10px;
+  margin: 0 0 20px;
+  align-items: center;
+}
+.pagehead h1 {
+  font-size: clamp(25px, 2.1vw, 32px);
+  color: var(--night-ink, #4b2d20);
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+  font-weight: 670;
+}
+.pagehead button,
+.actions button {
+  border-radius: 10px;
+  min-height: 42px;
+  padding-inline: 14px;
+}
+button.primary,
+.pagehead button.primary,
+#addNote.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 4px var(--night-shadow, #b1411c23);
+}
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+  outline-offset: 2px;
+}
+input,
+textarea,
+select {
+  accent-color: var(--brand);
+}
+.dialoghead h2,
+.section-title h2 {
+  letter-spacing: -0.02em;
+}
+.dialoghead .iconbtn {
+  display: grid;
+  place-items: center;
+}
+dialog[open] {
+  box-shadow: 0 24px 80px var(--night-shadow, #481a0b36);
+  border-color: var(--line);
+  background: var(--night-surface, white);
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: rgba(84, 45, 24, 0.34);
+  backdrop-filter: blur(2px);
+}
+.formpad .field input:not([type='checkbox']),
+.formpad .field textarea,
+.formpad .field select {
+  border-color: var(--night-edge, #ebdacb);
+  border-radius: 9px;
+  background-color: var(--night-inset, #fff);
+  padding-inline-start: 14px;
+}
+.formpad .field select {
+  padding-inline-end: 44px;
+}
+.formpad .actions,
+.save-area,
+.formpad .dialoghead {
+  background: var(--night-surface, #fff);
+}
+.formpad h3,
+.formpad label.field {
+  color: var(--night-copy, #5c3a26);
+}
+.search {
+  border-color: var(--line);
+  color: var(--muted);
+  border-radius: 11px;
+}
+.hub-tools {
+  border: 0;
+  margin-bottom: 16px;
+}
+.hub-tools .search {
+  width: min(100%, 340px);
+  min-height: 41px;
+}
+.hub-tools .search input {
+  padding-inline-start: 0;
+}
+.hub-rail #tabs button svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.rail .viewbar,
+.hub-rail #tabs {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.hub-rail #tabs button,
+.rail .viewbar button {
+  text-align: left;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 11px;
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid transparent;
+  margin: 0;
+  padding: 10px 14px;
+  font-weight: 550;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hub-rail #tabs button::after,
+.rail .viewbar button::after {
+  content: none;
+}
+.hub-rail #tabs .count {
+  margin-left: auto;
+  color: var(--night-muted, #845123);
+  background: #e5a25731;
+  border-radius: 7px;
+  min-width: 24px;
+  text-align: center;
+  padding: 2px 6px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.hub-rail #tabs button[aria-pressed='true'] .count {
+  color: white;
+  background: #78270461;
+}
+@media (min-width: 801px) {
+  body {
+    padding-left: var(--nav-width);
+  }
+  .mast {
+    min-height: var(--header);
+    background: var(--night-surface, white);
+    padding: 12px var(--gutter);
+    border-bottom: 1px solid var(--line);
+  }
+  .mast .brand {
+    border-radius: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: var(--header);
+    width: var(--nav-width);
+    color: var(--night-copy, #60341c);
+    background: var(--nav);
+    border-right: 1px solid var(--night-edge, #f3dec3);
+    padding: 0 0 0 20px;
+    z-index: 6;
+    font-size: 17px;
+  }
+  .mast #brandCn {
+    font-size: 12px;
+    color: var(--night-muted, #a06034);
+    font-weight: 550;
+    margin-left: -2px;
+    letter-spacing: 0;
+  }
+  .project-app .layout,
+  .project-app .layout.overview,
+  .hub-app main {
+    display: block;
+    margin: 0 auto;
+    max-width: 1500px;
+    width: 100%;
+    padding: 26px var(--gutter) 20px;
+  }
+  .project-app .layout .rail,
+  .hub-rail,
+  .project-app .layout:not(.overview) .rail {
+    display: block;
+    position: fixed;
+    top: var(--header);
+    left: 0;
+    bottom: 0;
+    height: calc(100dvh - var(--header));
+    width: var(--nav-width);
+    z-index: 5;
+    color: var(--night-copy, #703b20);
+    background: linear-gradient(180deg, var(--nav), var(--night-honey, #fff4e1));
+    border-right: 1px solid var(--night-edge, #f3dec3);
+    isolation: isolate;
+  }
+  .rail::before,
+  .hub-rail::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background: #ae6d3933;
+  }
+  .rail #channelNav > summary,
+  .rail h2,
+  .hub-rail #tabs::before {
+    font-size: 12px;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    font-weight: 550;
+    color: var(--night-muted, #89502c);
+    padding: 0 14px 10px;
+    display: block;
+    margin: 0;
+  }
+  .hub-rail #tabs::before {
+    content: '项目经理';
+  }
+  :lang(en) .hub-rail #tabs::before {
+    content: 'Project manager';
+  }
+  .hub-rail #tabs,
+  .rail .viewbar {
+    display: grid;
+    gap: 5px;
+    overflow: visible;
+    margin: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub-rail #tabs button,
+  .rail .viewbar button,
+  .rail .navbtn {
+    color: var(--night-copy, #633922);
+    white-space: normal;
+    width: 100%;
+  }
+  .rail .navbtn {
+    border-radius: 9px;
+  }
+  .rail .navbtn span:last-child {
+    color: inherit;
+  }
+  .rail .viewbar button svg,
+  .hub-rail #tabs button svg {
+    color: var(--night-muted, #ad6440);
+    stroke-width: 1.65;
+  }
+  .rail .viewbar button[data-view='board'],
+  .rail .viewbar button[data-view='gantt'],
+  .hub-rail #tabs button[data-tab='mine'] {
+    margin-top: 19px;
+  }
+  .rail .viewbar button:is([data-view='board'], [data-view='gantt'])::before,
+  .hub-rail #tabs button[data-tab='mine']::before {
+    content: '';
+    height: 1px;
+    position: absolute;
+    top: -13px;
+    left: 8px;
+    right: 8px;
+    background: #ae6d3933;
+  }
+  .rail #groupsPanel {
+    border-color: var(--night-rule, #ae6d3933);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .rail .viewbar button[aria-pressed='true'],
+  .hub-rail #tabs button[aria-pressed='true'],
+  .rail .navbtn[aria-pressed='true'] {
+    color: white;
+    background: #c84b21;
+    border-color: #cc481f;
+    font-weight: 620;
+    box-shadow:
+      inset 0 1px var(--night-shadow, #ffffff12),
+      0 3px 7px var(--night-shadow, #280f0624);
+  }
+  .rail .viewbar button[aria-pressed='true'] svg,
+  .hub-rail #tabs button[aria-pressed='true'] svg {
+    color: #fff;
+  }
+  .hub-app .mast {
+    padding-right: var(--gutter);
+  }
+  .hub-app .hub-tools {
+    position: absolute;
+    top: 13px;
+    right: calc(var(--gutter) + 106px);
+    margin: 0;
+    width: 310px;
+    max-width: calc(100vw - var(--nav-width) - 340px);
+  }
+  .hub-tools .search {
+    background: var(--night-inset, #fcfaf6);
+    border-color: var(--night-rule, #f7f0e6);
+    width: 100%;
+    flex: 1 1 100%;
+    margin-bottom: 0;
+  }
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  :root {
+    --nav-width: 181px;
+    --gutter: 22px;
+  }
+  .mast .brand {
+    padding-left: 16px;
+    font-size: 16px;
+  }
+  .mast #brandCn {
+    display: none;
+  }
+  .hub-rail #tabs button,
+  .rail .viewbar button {
+    padding: 9px 10px;
+    gap: 9px;
+  }
+  .hub-app .portfolio-options {
+    flex-wrap: wrap;
+  }
+  #homeView {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  }
+  .home-stack .brief dl {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .home-stack .paper {
+    padding: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .mast {
+    padding: 13px 16px;
+    gap: 12px;
+    min-height: 59px;
+  }
+  .hub-app .mast .hub-name {
+    display: none;
+  }
+  .hub-rail {
+    background: var(--night-surface, #fff);
+    border-bottom: 1px solid var(--line);
+  }
+  .hub-rail #tabs {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    margin: 0;
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .hub-rail #tabs button {
+    min-height: 38px;
+    font-size: 14px;
+    gap: 6px;
+    padding: 7px 10px;
+    color: var(--night-muted, #845336);
+  }
+  .hub-rail #tabs button svg {
+    display: none;
+  }
+  .hub-rail #tabs .count {
+    color: var(--muted);
+    background: var(--night-subtle, #faf6f0);
+    min-width: 18px;
+    padding: 2px 4px;
+    font-size: 11px;
+  }
+  .hub-rail #tabs button[aria-pressed='true'] {
+    background: var(--brand);
+    color: #fff;
+  }
+  .hub-app main,
+  .project-app .layout,
+  .project-app .layout.overview {
+    padding: 18px 16px;
+  }
+  .rail #channelNav {
+    background: var(--nav);
+    border: none;
+    border-radius: 12px;
+  }
+  .rail #channelNav > summary {
+    color: var(--night-copy, #6f361e);
+    min-height: 44px;
+    padding: 12px 14px;
+  }
+  .rail #currentChannel,
+  .rail #channelNav > summary svg {
+    color: var(--night-rust, #9c4724);
+  }
+  .rail #channelNav[open] .viewbar {
+    padding: 0 10px 10px;
+    gap: 4px;
+  }
+  .rail .viewbar button[data-view] {
+    color: var(--night-rust, #6e381a);
+    padding: 8px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .rail .viewbar button[data-view][aria-pressed='true'] {
+    background: var(--brand);
+    color: #fff;
+  }
+  .pagehead h1 {
+    font-size: 23px;
+  }
+  .pagehead button {
+    min-height: 40px;
+  }
+  .hub-app .hub-tools .search {
+    flex: 1;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+  }
+}
+@media (max-width: 550px) {
+  .pagehead {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .pagehead button,
+  .hub-app .pagehead button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .project-app .pagehead h1 {
+    font-size: 20px;
+  }
+  .hub-rail #tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    padding: 8px 12px;
+  }
+  .hub-rail #tabs button {
+    font-size: 13px;
+    padding: 6px 1px;
+    white-space: normal;
+    justify-content: center;
+    letter-spacing: -0.025em;
+  }
+  .hub-rail #tabs .count {
+    display: none;
+  }
+  .hub-app .pagehead h1 {
+    flex-basis: 100%;
+  }
+  .hub-app .pagehead button svg {
+    display: none;
+  }
+  .hub-app .pagehead #connect {
+    margin-left: auto;
+  }
+  .mast .brand {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .mast .project {
+    font-size: 15px;
+  }
+  .mast #language {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+  .hub-app .pagehead h1 {
+    font-size: 21px;
+  }
+  .hub-app .pagehead {
+    margin-bottom: 15px;
+  }
+}
+@media (max-width: 380px) {
+  .hub-rail #tabs {
+    padding-inline: 8px;
+  }
+  .hub-rail #tabs button {
+    font-size: 12px;
+  }
+  .hub-app .pagehead h1 {
+    flex-basis: 100%;
+  }
+  .project-app .pagehead h1 {
+    font-size: 19px;
+  }
+}
+@media (max-width: 650px) {
+  html:lang(en) .hub-rail #tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  html:lang(en) .hub-rail #tabs button {
+    padding: 6px 9px;
+    font-size: 13px;
+  }
+}
+.paper,
+.portfolio-table,
+.cards article,
+.matrix,
+.path-sheet,
+#ledger,
+.observations {
+  box-shadow: var(--depth);
+}
+#homeView .paper {
+  border-color: var(--line);
+  border-radius: 16px;
+}
+#homeView .brief dd,
+#homeView .goals .kr-title,
+.release-plan .pricing-note,
+.release-timeline p,
+.home-row,
+.note-body {
+  color: var(--night-muted, #74482f);
+}
+#homeView .brief dl,
+.release-timeline {
+  border-color: var(--line);
+}
+#homeView .north {
+  background: linear-gradient(128deg, #af3b16, #d3501b 84%);
+  border-color: transparent;
+}
+#homeView .north::after {
+  height: 280px;
+  width: 280px;
+  bottom: -144px;
+  right: -73px;
+  box-shadow: none;
+  border: 0;
+  opacity: 0.65;
+  background: repeating-radial-gradient(
+    circle,
+    transparent 0 10px,
+    var(--night-sheen, #f4d0b152) 10.5px 11px,
+    transparent 11.5px 15px
+  );
+}
+#homeView .north :is(h2, small, .plain, .north-create, .measurement) {
+  color: #f9f4ed;
+}
+#homeView .north h2 svg {
+  color: #ffdc78;
+}
+#homeView .north progress::-webkit-progress-value {
+  background: var(--night-honey, #ffe49f);
+}
+.section-title h2 span {
+  color: var(--muted);
+}
+#profileForm .review-flag,
+.brief dd,
+.step-fields label {
+  color: var(--night-muted, #744930);
+}
+#homeView .estimate,
+.estimate,
+.preview-status {
+  background: var(--night-subtle, #fbf7f1);
+  color: var(--night-rust, #a33c19);
+}
+#homeView .finance dd,
+.release-timeline strong {
+  color: var(--night-rust, #983818);
+}
+#homeView .release-timeline li::before {
+  background: #c4481f;
+  border-color: var(--night-rule, #f9f4ed);
+}
+#homeView .release-timeline li::after {
+  background: var(--night-wash, #f7efe4);
+}
+input[type='checkbox'] {
+  accent-color: var(--brand);
+}
+footer,
+#versions {
+  border-color: var(--line);
+}
+#notice {
+  background: #6d341c;
+  color: white;
+}
+
+#newIdea {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--accent);
+  font-weight: 600;
+}
+#ideaForm .field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+#ideaForm .field :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+#ideaForm .detailaside {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+#ideaForm .actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#journeyForm .field > select {
+  appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%2385634a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+@media (min-width: 801px) and (max-width: 1360px) {
+  #brandCn {
+    display: none;
+  }
+}
+@media (max-width: 369px) {
+  .hub-app .pagehead {
+    gap: 6px;
+  }
+  .hub-app .pagehead button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px), (min-width: 801px) and (max-width: 1020px) {
+  html:lang(en) .hub-app .pagehead h1 {
+    flex-basis: 100%;
+  }
+  html:lang(en) .hub-app .pagehead #connect {
+    margin-left: auto;
+  }
+}
+.project-art {
+  stroke: none;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.hub-app .mast,
+.project-app .mast {
+  background: var(--night-surface, #fffdf8);
+}
+.hub-app .search {
+  background: var(--night-wash, #faf6ee);
+}
+.pagehead button:not(.iconbtn),
+button.primary {
+  border-radius: 13px;
+}
+.pagehead h1 {
+  letter-spacing: -0.025em;
+}
+.hub-rail #tabs button,
+.rail .viewbar button {
+  border-radius: 13px;
+}
+@media (min-width: 801px) {
+  .hub-rail #tabs button,
+  .rail .viewbar button {
+    font-size: 15px;
+  }
+  .rail .viewbar button[aria-pressed='true'],
+  .hub-rail #tabs button[aria-pressed='true'] {
+    background: linear-gradient(105deg, #c2481b, #ae3615);
+    box-shadow: 0 4px 10px var(--night-shadow, #af441b1d);
+  }
+}
+@media (max-width: 800px) {
+  .hub-rail {
+    background: var(--night-honey, #fff4e2);
+  }
+  .rail #channelNav {
+    border: 1px solid var(--night-edge, #f3dbbb);
+  }
+}
